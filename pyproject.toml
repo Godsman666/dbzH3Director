@@ -1,0 +1,24 @@
+# dbzH3Director fork: distribution metadata adjusted; upstream execution is unchanged.
+[project]
+name = "dbz-h3-director"
+description = "dbzH3Director distribution of the AIMixer MiniMax H3 Director plugin."
+version = "1.0.0"
+license = {file = "LICENSE"}
+requires-python = ">=3.10"
+classifiers = [
+    "Operating System :: OS Independent",
+    "Environment :: GPU :: NVIDIA CUDA",
+]
+dynamic = ["dependencies"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
+[project.urls]
+Upstream = "https://github.com/AIMixer/ComfyUI_MiniMaxH3_Director"
+"Upstream Documentation" = "https://github.com/AIMixer/ComfyUI_MiniMaxH3_Director#readme"
+
+[tool.comfy]
+DisplayName = "dbzH3Director"
+Icon = ""
+requires-comfyui = ">=0.30.0"
