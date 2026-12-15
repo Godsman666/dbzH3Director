@@ -1,7 +1,8 @@
-"""First-pass SelfLift (progressive dual-resolution) for MiniMax H3 Director."""
+# Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
+"""First-pass SelfLift (progressive dual-resolution) for dbzH3Director."""
 
 from .pack import (
-    MMX_DIR_SELFLIFT,
+    DBZ_H3_DIR_SELFLIFT,
     selflift_enabled,
     selflift_fingerprint,
     selflift_report_line,
@@ -10,7 +11,7 @@ from .pack import (
 from .sample import sample_selflift_stage
 
 __all__ = [
-    "MMX_DIR_SELFLIFT",
+    "DBZ_H3_DIR_SELFLIFT",
     "selflift_enabled",
     "selflift_fingerprint",
     "selflift_report_line",

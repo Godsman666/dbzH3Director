@@ -1,4 +1,5 @@
-"""Run MiniMax H3 Director segments through the official ComfyUI core pipeline."""
+# Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
+"""Run dbzH3Director segments through the official ComfyUI core pipeline."""
 
 from __future__ import annotations
 
@@ -101,7 +102,7 @@ from .segment_continuity import (
 )
 from .vram_cleanup import cleanup_before_decode, cleanup_segment_vram
 
-log = logging.getLogger("ComfyUI-MiniMaxH3-Director.director.core")
+log = logging.getLogger("dbzH3Director.director.core")
 
 
 def _segment_disk_cache_needed(
@@ -641,7 +642,7 @@ def execute_director_plan_core(
         decode_audio = audio_mode == AUDIO_MODE_GENERATE
         if seg.task_key not in SUPPORTED_TASK_KEYS:
             raise ValueError(
-                f"Task '{seg.task_key}' is not supported on MiniMax H3 Director. "
+                f"Task '{seg.task_key}' is not supported on dbzH3Director. "
                 f"Supported: {', '.join(sorted(SUPPORTED_TASK_KEYS))}."
             )
 
@@ -719,7 +720,7 @@ def execute_director_plan_core(
                 f"Segment {ui_idx + 1}/{timeline_seg_total}: {remake_note} ({remake_s:.1f}s)"
             )
             log.info(
-                "MiniMax H3 Director segment %d/%d remake done (%d frames)",
+                "dbzH3Director segment %d/%d remake done (%d frames)",
                 ui_idx + 1, timeline_seg_total, int(chunk.shape[0]),
             )
             return chunk, audio_dict, pre_chunk, pre_face_chunk
@@ -997,7 +998,7 @@ def execute_director_plan_core(
 
         positive, sb_note = apply_semantic_bridge(positive, plan, task_key=seg.task_key)
         if sb_note:
-            log.info("MiniMax H3 Director: %s", sb_note)
+            log.info("dbzH3Director: %s", sb_note)
 
         trim_frames = 0
         after_shift = None
@@ -1663,7 +1664,7 @@ def execute_director_plan_core(
             face_skipped = str(face_note or "").startswith(FACE_REFINE_SKIP_NO_FACE)
             if face_skipped:
                 log.warning(
-                    "MiniMax H3 Director segment %d/%d: %s",
+                    "dbzH3Director segment %d/%d: %s",
                     ui_idx + 1,
                     timeline_seg_total,
                     face_note,
@@ -1790,7 +1791,7 @@ def execute_director_plan_core(
             f"cleanup={'skipped' if progress_index >= seg_total - 1 else 'between-seg'}"
         )
         log.info(
-            "MiniMax H3 Director segment %d/%d done (%d frames, task=%s)",
+            "dbzH3Director segment %d/%d done (%d frames, task=%s)",
             ui_idx + 1, timeline_seg_total, target_len, seg.task_key,
         )
         return chunk, audio_dict, pre_chunk, pre_face_chunk

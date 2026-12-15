@@ -1,3 +1,4 @@
+// Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
 import { api } from "../../scripts/api.js";
 import { fileForComfyUpload } from "./minimax_gen_timeline.js";
 
@@ -69,7 +70,7 @@ export async function prepareLocalReferenceAudio(file, onProgress) {
         body.append("total_chunks", String(totalChunks));
         body.append("filename", file.name || "reference_audio.bin");
         body.append("chunk", file.slice(start, end), `${file.name || "reference_audio"}.part`);
-        const response = await api.fetchApi("/minimax/director/prepare_reference_audio_chunk", {
+        const response = await api.fetchApi("/dbz/h3/director/prepare_reference_audio_chunk", {
             method: "POST",
             body,
         });
@@ -85,7 +86,7 @@ export async function prepareLocalReferenceAudio(file, onProgress) {
 }
 
 export async function extractReferenceAudioFromExistingVideo(item) {
-    const response = await api.fetchApi("/minimax/director/extract_reference_audio", {
+    const response = await api.fetchApi("/dbz/h3/director/extract_reference_audio", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

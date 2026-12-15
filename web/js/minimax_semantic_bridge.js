@@ -1,6 +1,7 @@
-/** MiniMax H3 Director Semantic Bridge — first-pass cache witness. */
+// Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
+/** dbzH3Director Semantic Bridge — first-pass cache witness. */
 
-const SEMANTIC_BRIDGE_CLASS = "MiniMaxH3DirectorSemanticBridge";
+const SEMANTIC_BRIDGE_CLASS = "dbzH3DirectorSemanticBridge";
 const BYPASS_MODES = new Set([2, 4]);
 
 function isSemanticBridgeNode(node) {
@@ -82,7 +83,7 @@ function resolveSemanticBridgeNode(director) {
             continue;
         }
         const emits = (src.outputs || []).some(
-            (out) => String(out?.type || "") === "MMX_DIR_SEMANTIC_BRIDGE",
+            (out) => String(out?.type || "") === "DBZ_H3_DIR_SEMANTIC_BRIDGE",
         );
         return emits ? src : null;
     }

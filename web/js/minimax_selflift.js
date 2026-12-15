@@ -1,9 +1,10 @@
-/** MiniMax H3 Director SelfLift — split-mode widget visibility + cache witness. */
+// Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
+/** dbzH3Director SelfLift — split-mode widget visibility + cache witness. */
 
 import { app } from "../../scripts/app.js";
 
-const SELFLIFT_CLASS = "MiniMaxH3DirectorSelfLift";
-const DIRECTOR_CLASSES = new Set(["MiniMaxH3Director", "ComfyMiniMaxH3Director"]);
+const SELFLIFT_CLASS = "dbzH3DirectorSelfLift";
+const DIRECTOR_CLASSES = new Set(["dbzH3Director"]);
 const BYPASS_MODES = new Set([2, 4]);
 
 function isSelfLiftNode(node) {
@@ -175,7 +176,7 @@ function bumpWidgetList(node) {
 function visibleWidgetRowHeight(w) {
     if (!w || w.hidden || w.options?.hidden) return 0;
     if (w.computeSize?._mmxSelfLiftHide) return 0;
-    if (w._bdGroupHeader || w.type === "BDGROUP") return 40;
+    if (w._bdGroupHeader || w.type === "DBZ_H3_GROUP_HEADER") return 40;
     return 30;
 }
 
@@ -284,7 +285,7 @@ function resolveSelfLiftNode(director) {
             continue;
         }
         const emits = (src.outputs || []).some(
-            (out) => String(out?.type || "") === "MMX_DIR_SELFLIFT",
+            (out) => String(out?.type || "") === "DBZ_H3_DIR_SELFLIFT",
         );
         return emits ? src : null;
     }
@@ -417,7 +418,7 @@ function refreshLinkedDirectorCache(delay = 120) {
 }
 
 app.registerExtension({
-    name: "minimax.h3.director.selflift",
+    name: "dbz.h3.director.selflift",
     async beforeRegisterNodeDef(nodeType, nodeData) {
         if (nodeData?.name !== SELFLIFT_CLASS) return;
         const onNodeCreated = nodeType.prototype.onNodeCreated;

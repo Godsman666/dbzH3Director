@@ -1,4 +1,5 @@
-"""MiniMax H3 Director — timeline UI + official MiniMax H3 AV execution."""
+# Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
+"""dbzH3Director — timeline UI + official MiniMax H3 AV execution."""
 
 from __future__ import annotations
 
@@ -12,7 +13,7 @@ from .director_common import (
     director_perf_inputs,
 )
 
-_CATEGORY = "MiniMaxH3"
+_CATEGORY = "大冰子导演台"
 
 _DEFAULT_GLOBAL_PROMPT = "A cinematic scene with natural motion and synchronized ambience"
 
@@ -71,7 +72,7 @@ class MiniMaxH3Director:
             },
             "optional": {
                 "i2v_groups": (
-                    "MMX_DIR_GROUP",
+                    "DBZ_H3_DIR_GROUP",
                     {
                         "tooltip": (
                             "External Image to Video group(s) (t2v / i2v / fl2v). "
@@ -81,7 +82,7 @@ class MiniMaxH3Director:
                     },
                 ),
                 "r2v_groups": (
-                    "MMX_DIR_GROUP",
+                    "DBZ_H3_DIR_GROUP",
                     {
                         "tooltip": (
                             "External Reference to Video group(s). "
@@ -91,7 +92,7 @@ class MiniMaxH3Director:
                     },
                 ),
                 "semantic_bridge": (
-                    "MMX_DIR_SEMANTIC_BRIDGE",
+                    "DBZ_H3_DIR_SEMANTIC_BRIDGE",
                     {
                         "tooltip": (
                             "Optional Semantic Bridge node (above SelfLift). When connected, "
@@ -102,7 +103,7 @@ class MiniMaxH3Director:
                     },
                 ),
                 "selflift": (
-                    "MMX_DIR_SELFLIFT",
+                    "DBZ_H3_DIR_SELFLIFT",
                     {
                         "tooltip": (
                             "Optional SelfLift node (above Refine). When connected, first-pass "
@@ -115,7 +116,7 @@ class MiniMaxH3Director:
                     },
                 ),
                 "refine": (
-                    "MMX_DIR_REFINE",
+                    "DBZ_H3_DIR_REFINE",
                     {
                         "tooltip": (
                             "Optional Refine node. When connected, each segment runs a second "
@@ -128,7 +129,7 @@ class MiniMaxH3Director:
                     },
                 ),
                 "face_refine": (
-                    "MMX_DIR_FACE_REFINE",
+                    "DBZ_H3_DIR_FACE_REFINE",
                     {
                         "tooltip": (
                             "Optional FaceRefine node. When connected, Director tracks the face "
@@ -140,7 +141,7 @@ class MiniMaxH3Director:
                         ),
                     },
                 ),
-                "bd_grp_advanced": ("BDGROUP", {"default": "高级采样"}),
+                "bd_grp_advanced": ("DBZ_H3_GROUP_HEADER", {"default": "高级采样"}),
                 "steps": (
                     "INT",
                     {
@@ -192,7 +193,7 @@ class MiniMaxH3Director:
                     },
                 ),
                 "vsr": (
-                    "MMX_DIR_VSR",
+                    "DBZ_H3_DIR_VSR",
                     {
                         "tooltip": (
                             "可选 RelayVSR。不接时和以前一样。"
@@ -222,28 +223,28 @@ class MiniMaxH3Director:
             if got_sigmas is not None and got_sigmas != "SIGMAS":
                 return f"sigmas: expected SIGMAS, linked node returns {got_sigmas}."
             got_bridge = input_types.get("semantic_bridge")
-            if got_bridge is not None and got_bridge != "MMX_DIR_SEMANTIC_BRIDGE":
+            if got_bridge is not None and got_bridge != "DBZ_H3_DIR_SEMANTIC_BRIDGE":
                 return (
-                    "semantic_bridge: expected MiniMax H3 Director Semantic Bridge "
-                    f"(MMX_DIR_SEMANTIC_BRIDGE), linked node returns {got_bridge}."
+                    "semantic_bridge: expected dbzH3Director Semantic Bridge "
+                    f"(DBZ_H3_DIR_SEMANTIC_BRIDGE), linked node returns {got_bridge}."
                 )
             got_selflift = input_types.get("selflift")
-            if got_selflift is not None and got_selflift != "MMX_DIR_SELFLIFT":
+            if got_selflift is not None and got_selflift != "DBZ_H3_DIR_SELFLIFT":
                 return (
-                    "selflift: expected MiniMax H3 Director SelfLift "
-                    f"(MMX_DIR_SELFLIFT), linked node returns {got_selflift}."
+                    "selflift: expected dbzH3Director SelfLift "
+                    f"(DBZ_H3_DIR_SELFLIFT), linked node returns {got_selflift}."
                 )
             got_face = input_types.get("face_refine")
-            if got_face is not None and got_face != "MMX_DIR_FACE_REFINE":
+            if got_face is not None and got_face != "DBZ_H3_DIR_FACE_REFINE":
                 return (
-                    "face_refine: expected MiniMax H3 Director FaceRefine "
-                    f"(MMX_DIR_FACE_REFINE), linked node returns {got_face}."
+                    "face_refine: expected dbzH3Director FaceRefine "
+                    f"(DBZ_H3_DIR_FACE_REFINE), linked node returns {got_face}."
                 )
             got_vsr = input_types.get("vsr")
-            if got_vsr is not None and got_vsr != "MMX_DIR_VSR":
+            if got_vsr is not None and got_vsr != "DBZ_H3_DIR_VSR":
                 return (
-                    "vsr: expected MiniMax H3 Director RelayVSR "
-                    f"(MMX_DIR_VSR), linked node returns {got_vsr}."
+                    "vsr: expected dbzH3Director RelayVSR "
+                    f"(DBZ_H3_DIR_VSR), linked node returns {got_vsr}."
                 )
         return True
 
@@ -279,16 +280,16 @@ class MiniMaxH3Director:
     FUNCTION = "execute"
     CATEGORY = _CATEGORY
     DESCRIPTION = (
-        "MiniMax H3 Director: MiniMaxH3ImageToVideo / ReferenceToVideo conditioning, "
+        "dbzH3Director: MiniMaxH3ImageToVideo / ReferenceToVideo conditioning, "
         "single-stage KSampler + MiniMaxH3SigmaShift, LTXVSeparateAVLatent decode. "
         "Supports t2v / i2v / fl2v / r2v / v2v / rv2v. "
         "Optional i2v_groups / r2v_groups accept multi-group packs from Director Group nodes "
         "(external priority over UI cards). Optional semantic_bridge accepts "
-        "MiniMax H3 Director Semantic Bridge (cond-token student; Ref2VA forced-compat). "
-        "Optional selflift accepts MiniMax H3 Director SelfLift "
-        "(progressive first-pass on this canvas). Optional refine accepts MiniMax H3 Director Refine "
-        "(second sample / upscale). Optional face_refine accepts MiniMax H3 Director FaceRefine "
-        "(crop / re-sample / stitch). Optional vsr accepts MiniMax H3 Director RelayVSR "
+        "dbzH3Director Semantic Bridge (cond-token student; Ref2VA forced-compat). "
+        "Optional selflift accepts dbzH3Director SelfLift "
+        "(progressive first-pass on this canvas). Optional refine accepts dbzH3Director Refine "
+        "(second sample / upscale). Optional face_refine accepts dbzH3Director FaceRefine "
+        "(crop / re-sample / stitch). Optional vsr accepts dbzH3Director RelayVSR "
         "(upscale after refine and face refine). images_pre_refine is the first-pass video before refine. "
         "images_pre_face_refine is the video before face stitch "
         "(blocked unless FaceRefine is connected and「输出修脸前」is on). "

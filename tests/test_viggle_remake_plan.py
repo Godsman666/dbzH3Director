@@ -1,3 +1,4 @@
+# Modified by dbzH3Director: target the installed fork for tests.
 """Viggle Remake frame plan and the off-switch cache contract. No GPU."""
 
 import sys
@@ -11,7 +12,7 @@ sys.path.insert(0, str(_ROOT.parent))
 if _COMFY.is_dir():
     sys.path.insert(0, str(_COMFY))
 
-from ComfyUI_MiniMaxH3_Director.director.viggle_remake import (
+from dbzH3Director.director.viggle_remake import (
     MAX_FRAMES,
     MIN_FRAMES,
     fit_remake_canvas,
@@ -99,7 +100,7 @@ class RemakePlanTests(unittest.TestCase):
         self.assertIsNone(remake_cache_identity(bare))
 
     def test_on_switch_changes_fingerprint_only_then(self):
-        from ComfyUI_MiniMaxH3_Director.director.segment_cache import (
+        from dbzH3Director.director.segment_cache import (
             _segment_identity_fingerprint,
         )
 

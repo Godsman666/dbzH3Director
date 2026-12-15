@@ -1,6 +1,7 @@
-/** MiniMax H3 Director UI i18n (zh / en) with localStorage persistence. */
+// Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
+/** dbzH3Director UI i18n (zh / en) with localStorage persistence. */
 
-export const LOCALE_STORAGE_KEY = "mmx_director_ui_locale";
+export const LOCALE_STORAGE_KEY = "dbz_h3_director_ui_locale";
 
 const ZH = {
     "toolbar.addRefGroup": "添加素材组",
@@ -501,7 +502,7 @@ const ZH = {
     "widget.cacheFramesCodec": "缓存存储方式",
     "widget.cacheName": "缓存文件夹名",
     "widget.cacheNamePlaceholder": "留空 = 用节点 id",
-    "widget.tooltip.cacheName": "分段缓存目录：output/minimax_seg_cache/<这个名字>_<节点id>/。留空 = 只用节点 id（旧行为，已有缓存目录不变）。填了名字后，同一张图里的不同导演台、以及节点 id 不同的工作流会分开存放。复制工作流后节点 id 通常不变，名字也相同的话仍然共用一个目录；要隔开就改名字。非法字符 / \\ : * ? \" < > | 会自动换成下划线。",
+    "widget.tooltip.cacheName": "分段缓存目录：output/dbz_h3_seg_cache/<这个名字>_<节点id>/。留空 = 只用节点 id（旧行为，已有缓存目录不变）。填了名字后，同一张图里的不同导演台、以及节点 id 不同的工作流会分开存放。复制工作流后节点 id 通常不变，名字也相同的话仍然共用一个目录；要隔开就改名字。非法字符 / \\ : * ? \" < > | 会自动换成下划线。",
     "widget.tooltip.cacheFramesCodec": "分段缓存的像素帧。raw：uint8 .pt，读写快、磁盘大。ffv1：无损压缩，体积大约三分之一，命中和写入都会多一次编解码。两种都能读；某一段被重新写入时才换成当前选项。latent / 音频不受影响。",
     "widget.exportSourceImages": "输出原片到 source_images",
     "widget.exportPreFaceRefine": "输出修脸前到 images_pre_face_refine",
@@ -1091,7 +1092,7 @@ const EN = {
     "widget.cacheFramesCodec": "Frame cache",
     "widget.cacheName": "Cache folder",
     "widget.cacheNamePlaceholder": "empty = node id",
-    "widget.tooltip.cacheName": "Segment cache folder: output/minimax_seg_cache/<name>_<node id>/. Leave empty to use the node id only (legacy; existing folders stay put). With a name, Directors in the same graph and workflows with different node ids get separate folders. A copied workflow usually keeps the node id, so the same name still shares one folder; change the name to split them. Illegal characters / \\ : * ? \" < > | become underscores.",
+    "widget.tooltip.cacheName": "Segment cache folder: output/dbz_h3_seg_cache/<name>_<node id>/. Leave empty to use the node id only (legacy; existing folders stay put). With a name, Directors in the same graph and workflows with different node ids get separate folders. A copied workflow usually keeps the node id, so the same name still shares one folder; change the name to split them. Illegal characters / \\ : * ? \" < > | become underscores.",
     "widget.tooltip.cacheFramesCodec": "How segment pixel frames are stored. raw: uint8 .pt, fast, larger disk. ffv1: lossless, about one third the size, extra encode/decode on write and hit. Either file can still be read; a segment switches format only when it is written again. Latent and audio caches are unchanged.",
     "widget.exportSourceImages": "Export source to source_images",
     "widget.exportPreFaceRefine": "Export pre-face to images_pre_face_refine",

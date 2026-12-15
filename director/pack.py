@@ -1,4 +1,5 @@
-"""MiniMax H3 Director pack (script + assets) import/export.
+# Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
+"""dbzH3Director pack (script + assets) import/export.
 
 Zip layout uses ASCII paths that match the English UI:
   shared_params/  Asset group folders  PictureN / VideoN / AudioN
@@ -28,7 +29,7 @@ from aiohttp import web
 
 from ..lib.task_prompts import resolve_task_key, task_type_option_label, TASK_PROMPT_BY_KEY
 
-log = logging.getLogger("ComfyUI-MiniMaxH3-Director.director.pack")
+log = logging.getLogger("dbzH3Director.director.pack")
 
 PACK_FORMAT = "minimax-h3-director-pack"
 PACK_VERSION = 1
@@ -62,7 +63,7 @@ PAIRED_AUDIO_KEYS = ("pairedAudioFile", "paired_audio_file")
 
 
 def _pack_export_root() -> Path:
-    root = Path(folder_paths.get_temp_directory()) / "minimax_director_pack_export"
+    root = Path(folder_paths.get_temp_directory()) / "dbz_h3_director_pack_export"
     root.mkdir(parents=True, exist_ok=True)
     return root
 
@@ -665,7 +666,7 @@ def build_export_pack(timeline: dict, widgets: dict | None = None, *, dry_run: b
         _write_json(staging / "timeline.json", data)
 
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-        download_name = f"MiniMaxH3Director-{task_key}-{stamp}.mmxpack.zip"
+        download_name = f"dbzH3Director-{task_key}-{stamp}.mmxpack.zip"
         stored_name = f"{uuid.uuid4().hex}.mmxpack.zip"
         _purge_pack_exports(keep=stored_name)
         zip_path = _pack_export_root() / stored_name
@@ -938,7 +939,7 @@ def _prefix_pack_paths(obj: Any, prefix: str) -> None:
         if not val:
             continue
         rel = str(val).replace("\\", "/").strip().lstrip("/")
-        if rel.startswith("minimax_director_packs/"):
+        if rel.startswith("dbz_h3_director_packs/"):
             continue
         if rel.startswith(PACK_PREFIXES):
             new_rel = f"{prefix}/{rel}"
@@ -1070,8 +1071,8 @@ def import_extracted_pack(extracted: Path) -> dict[str, Any]:
     _fill_empty_prompts_from_pack_files(timeline, extracted)
 
     pack_id = uuid.uuid4().hex[:12]
-    rel_prefix = f"minimax_director_packs/{pack_id}"
-    dest = _input_dir() / "minimax_director_packs" / pack_id
+    rel_prefix = f"dbz_h3_director_packs/{pack_id}"
+    dest = _input_dir() / "dbz_h3_director_packs" / pack_id
     _copy_tree_media(extracted, dest)
     _prefix_pack_paths(timeline, rel_prefix)
     missing: list[str] = []
@@ -1148,7 +1149,7 @@ async def minimax_export_pack(request):
         result["bytes"] = size
         return web.json_response(result)
     # Large packs: return the stored filename and let the browser fetch it via
-    # GET /minimax/director/download_pack (streams straight to disk). Streaming
+    # GET /dbz/h3/director/download_pack (streams straight to disk). Streaming
     # the whole zip into this response made the frontend buffer gigabytes in JS
     # memory, which killed the tab/connection. The zip stays in the export root
     # and is purged by TTL if never downloaded.

@@ -1,4 +1,5 @@
-/** Shared helpers for MiniMax H3 Director generation tasks. */
+// Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
+/** Shared helpers for dbzH3Director generation tasks. */
 
 import { t } from "./minimax_i18n.js";
 

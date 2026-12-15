@@ -1,6 +1,7 @@
-"""External Refine pack for MiniMax H3 Director (graph-wired config).
+# Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
+"""External Refine pack for dbzH3Director (graph-wired config).
 
-Connect ``MiniMaxH3DirectorRefine.refine`` → ``MiniMaxH3Director.refine``.
+Connect ``dbzH3DirectorRefine.refine`` → ``dbzH3Director.refine``.
 Unconnected = current single-pass sampling.
 """
 
@@ -11,7 +12,7 @@ from typing import Any
 
 from ..lib.image_prep import MINIMAX_CANVAS_STRIDE, ensure_minimax_canvas
 
-MMX_DIR_REFINE = "MMX_DIR_REFINE"
+DBZ_H3_DIR_REFINE = "DBZ_H3_DIR_REFINE"
 
 REFINE_MODES = ("refine", "upscale", "latent_upscale")
 SEED_MODES = ("inherit", "offset", "independent")

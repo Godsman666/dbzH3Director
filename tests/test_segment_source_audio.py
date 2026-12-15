@@ -1,3 +1,4 @@
+# Modified by dbzH3Director: target the installed fork for tests.
 """分段导出丢掉前面的画面后，原声要跟留下的那一段对齐。
 
 Run with the repo's parent directory and ComfyUI on PYTHONPATH, using the
@@ -10,7 +11,7 @@ from unittest import mock
 
 try:
     import torch
-    from ComfyUI_MiniMaxH3_Director.director.audio_export import (
+    from dbzH3Director.director.audio_export import (
         build_director_audio_outputs,
         output_segment_indices,
     )
@@ -57,7 +58,7 @@ class SegmentSourceAudioTests(unittest.TestCase):
             return {"waveform": torch.ones(1, 1, 800), "sample_rate": 44100}
 
         with mock.patch(
-            "ComfyUI_MiniMaxH3_Director.director.audio_export.extract_timeline_audio",
+            "dbzH3Director.director.audio_export.extract_timeline_audio",
             _extract,
         ):
             outputs, fallback = build_director_audio_outputs(

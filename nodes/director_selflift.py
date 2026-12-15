@@ -1,4 +1,5 @@
-"""Graph packer: SelfLift (progressive first-pass) for MiniMax H3 Director.selflift."""
+# Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
+"""Graph packer: SelfLift (progressive first-pass) for dbzH3Director.selflift."""
 
 from __future__ import annotations
 
@@ -11,13 +12,13 @@ from ..director.selflift.pack import (
     DEFAULT_TRANSITION_STEP,
     DEFAULT_W_MAX,
     DEFAULT_W_MIN,
-    MMX_DIR_SELFLIFT,
+    DBZ_H3_DIR_SELFLIFT,
     SPLIT_MODES,
     UPSAMPLE_MODES,
     pack_selflift,
 )
 
-_CATEGORY = "MiniMaxH3"
+_CATEGORY = "大冰子导演台"
 
 
 class MiniMaxH3DirectorSelfLift:
@@ -38,7 +39,7 @@ class MiniMaxH3DirectorSelfLift:
         default_model = models[0] if models else ""
         return {
             "required": {
-                "bd_grp_selflift_sample": ("BDGROUP", {"default": "渐进采样"}),
+                "bd_grp_selflift_sample": ("DBZ_H3_GROUP_HEADER", {"default": "渐进采样"}),
                 "split_mode": (
                     list(SPLIT_MODES),
                     {
@@ -101,7 +102,7 @@ class MiniMaxH3DirectorSelfLift:
                         ),
                     },
                 ),
-                "bd_grp_selflift_lift": ("BDGROUP", {"default": "提升 / 3D"}),
+                "bd_grp_selflift_lift": ("DBZ_H3_GROUP_HEADER", {"default": "提升 / 3D"}),
                 "latent_upscale_model": (
                     models,
                     {
@@ -161,7 +162,7 @@ class MiniMaxH3DirectorSelfLift:
                         "tooltip": "3D lift 时间分块（省显存，默认关）。接缝可能和整段前向不同。",
                     },
                 ),
-                "bd_grp_selflift_tile": ("BDGROUP", {"default": "高清分块"}),
+                "bd_grp_selflift_tile": ("DBZ_H3_GROUP_HEADER", {"default": "高清分块"}),
                 "enable_tiling": (
                     "BOOLEAN",
                     {
@@ -205,7 +206,7 @@ class MiniMaxH3DirectorSelfLift:
             },
         }
 
-    RETURN_TYPES = (MMX_DIR_SELFLIFT,)
+    RETURN_TYPES = (DBZ_H3_DIR_SELFLIFT,)
     RETURN_NAMES = ("selflift",)
     FUNCTION = "pack"
     CATEGORY = _CATEGORY

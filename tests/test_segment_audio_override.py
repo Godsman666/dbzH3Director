@@ -1,3 +1,4 @@
+# Modified by dbzH3Director: target the installed fork for tests.
 """Per-group audio switch: off follows the global mode, on uses the group mode.
 
 Run with the repo's parent directory and ComfyUI on sys.path, using the
@@ -10,7 +11,7 @@ from types import SimpleNamespace
 
 try:
     import torch
-    from ComfyUI_MiniMaxH3_Director.director.audio_export import (
+    from dbzH3Director.director.audio_export import (
         AUDIO_MODE_GENERATE,
         AUDIO_MODE_MUTE,
         AUDIO_MODE_SOURCE,
@@ -75,8 +76,8 @@ class SegmentAudioOverrideTest(unittest.TestCase):
         self.assertEqual(resolve_segment_audio_mode(plan, seg), AUDIO_MODE_GENERATE)
 
     def test_r2v_batch_plan_keeps_group_source(self):
-        from ComfyUI_MiniMaxH3_Director.director.audio_export import resolve_segment_audio_mode
-        from ComfyUI_MiniMaxH3_Director.director.plan import build_director_plan
+        from dbzH3Director.director.audio_export import resolve_segment_audio_mode
+        from dbzH3Director.director.plan import build_director_plan
 
         timeline = {
             "version": 5,

@@ -1,11 +1,12 @@
-"""Release GPU memory between MiniMax H3 Director segment runs."""
+# Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
+"""Release GPU memory between dbzH3Director segment runs."""
 
 from __future__ import annotations
 
 import gc
 import logging
 
-log = logging.getLogger("ComfyUI-MiniMaxH3-Director.director.vram")
+log = logging.getLogger("dbzH3Director.director.vram")
 
 
 def _evict_dead_loaded_models() -> int:
@@ -38,7 +39,7 @@ def _evict_dead_loaded_models() -> int:
                 pass
             models.pop(i)
             evicted += 1
-            log.info("MiniMax H3 Director: evicted dead LoadedModel slot (%s)", name)
+            log.info("dbzH3Director: evicted dead LoadedModel slot (%s)", name)
         except Exception:
             continue
     return evicted
@@ -91,13 +92,13 @@ def _slot_label(cur) -> tuple[str, float, bool]:
 def _log_inventory(tag: str, models) -> None:
     """Log every resident LoadedModel slot — the evidence needed to debug unloads."""
     if not models:
-        log.info("MiniMax H3 Director: %s — no model slots resident", tag)
+        log.info("dbzH3Director: %s — no model slots resident", tag)
         return
     parts = []
     for cur in models:
         name, gb, is_dit = _slot_label(cur)
         parts.append(f"{name}{'[DiT]' if is_dit else ''}={gb:.2f}GiB")
-    log.info("MiniMax H3 Director: %s — resident: %s", tag, ", ".join(parts))
+    log.info("dbzH3Director: %s — resident: %s", tag, ", ".join(parts))
 
 
 def cleanup_before_decode(*, enabled: bool = True) -> float:
@@ -136,7 +137,7 @@ def cleanup_before_decode(*, enabled: bool = True) -> float:
         _log_inventory("pre-decode", models)
         if dit_slots == 0:
             log.info(
-                "MiniMax H3 Director: pre-decode cleanup — no DiT resident, nothing to unload"
+                "dbzH3Director: pre-decode cleanup — no DiT resident, nothing to unload"
             )
             return 0.0
         before = _loaded_gb(models)
@@ -172,7 +173,7 @@ def cleanup_before_decode(*, enabled: bool = True) -> float:
             log.debug("cleanup_prefetch_queues skipped: %s", exc)
         mm.soft_empty_cache()
         log.info(
-            "MiniMax H3 Director: pre-decode cleanup unloaded %d DiT slot(s), kept %d model(s) resident, VRAM free %.2f → %.2f GiB (+%.2f)",
+            "dbzH3Director: pre-decode cleanup unloaded %d DiT slot(s), kept %d model(s) resident, VRAM free %.2f → %.2f GiB (+%.2f)",
             dit_slots,
             len(keep_loaded),
             before_free,
@@ -217,6 +218,6 @@ def cleanup_segment_vram(*, enabled: bool = True, unload_models: bool = True) ->
         log.warning("Segment VRAM cleanup failed: %s", exc)
         return
     if unload_models:
-        log.debug("MiniMax H3 Director: segment VRAM cleanup (models unloaded, cache cleared)")
+        log.debug("dbzH3Director: segment VRAM cleanup (models unloaded, cache cleared)")
     else:
-        log.debug("MiniMax H3 Director: segment VRAM cleanup (cache cleared, models kept loaded)")
+        log.debug("dbzH3Director: segment VRAM cleanup (cache cleared, models kept loaded)")

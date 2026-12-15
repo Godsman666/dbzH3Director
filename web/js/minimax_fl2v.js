@@ -1,3 +1,4 @@
+// Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
 /**
  * First/last-frame (fl2v) timeline — explicit shot groups.
  * Each shot = { startImage and/or endImage (neither = t2v; official allows end-only), durationSec }.
@@ -24,65 +25,65 @@ import {
 import { t } from "./minimax_i18n.js";
 
 export const FL2V_STYLES = `
-.bd-fl2v-detail-wrap{width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:8px}
-.bd-fl2v-group-bar{position:relative}
-.bd-fl2v-help{margin-left:auto;position:relative;flex:0 0 auto;display:inline-flex;align-items:center}
-.bd-fl2v-help-btn{width:22px;height:22px;border-radius:50%;border:1px solid #3a3a3a;background:#1c1c1c;color:#8d8;font-size:13px;font-weight:700;line-height:1;cursor:help;padding:0;display:inline-flex;align-items:center;justify-content:center}
-.bd-fl2v-help-btn:hover,.bd-fl2v-help:focus-within .bd-fl2v-help-btn{border-color:#4fff8f;color:#4fff8f}
-.bd-fl2v-help-pop{display:none;position:absolute;right:0;top:calc(100% + 6px);width:min(560px,72vw);z-index:30;color:#aaa;font-size:11px;line-height:1.45;background:#181818;border:1px solid #333;border-radius:6px;padding:8px 10px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-.bd-fl2v-help:hover .bd-fl2v-help-pop,.bd-fl2v-help:focus-within .bd-fl2v-help-pop{display:block}
-.bd-fl2v-help-pop b{color:#4fff8f;font-weight:600}
-.bd-fl2v-workbench{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;width:100%;box-sizing:border-box}
-.bd-fl2v-workbench .bd-live-sample{flex:1 1 320px;min-width:280px;max-width:560px;min-height:320px;display:flex;flex-direction:column}
-.bd-fl2v-workbench .bd-live-sample .bd-live-sample-body{flex:1 1 auto;min-height:260px;max-height:none}
-.bd-fl2v-workbench .bd-live-sample .bd-live-sample-body img{width:100%;height:100%;max-height:420px;object-fit:contain}
-.bd-fl2v-workbench .bd-fl2v-shots{flex:2 1 420px;min-width:220px}
-.bd-fl2v-shots{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
-.bd-fl2v-shot{width:220px;box-sizing:border-box;background:#1a1a1a;border:1px solid #333;border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:6px;cursor:default;transition:border-color .15s,opacity .15s}
-.bd-fl2v-shot:hover{border-color:#555}
-.bd-fl2v-shot.selected{border-color:#4fff8f;box-shadow:0 0 0 1px rgba(79,255,143,.35)}
-.bd-fl2v-shot.shot-dragging{opacity:.4}
-.bd-fl2v-shot.shot-drag-over{border-color:#5ec8ff;box-shadow:0 0 0 1px rgba(94,200,255,.45)}
-.bd-fl2v-shot-head{display:flex;align-items:center;justify-content:flex-start;gap:6px;cursor:default;user-select:none;min-height:18px}
-.bd-fl2v-shot-drag{display:flex;align-items:center;flex:0 1 auto;min-width:0;cursor:grab}
-.bd-fl2v-shot-drag:active{cursor:grabbing}
-.bd-fl2v-shot-head b{color:#ccc;font-size:12px}
-.bd-fl2v-shot-cont{display:flex;align-items:center;position:relative;z-index:2;flex:0 0 auto;margin-left:2px}
-.bd-fl2v-continuity{display:inline-flex;align-items:center;gap:3px;font-size:10px;color:#9ab;cursor:pointer;user-select:none;-webkit-user-drag:none;white-space:nowrap}
-.bd-fl2v-continuity input{width:13px;height:13px;margin:0;cursor:pointer;accent-color:#6ab0ff;pointer-events:auto;-webkit-user-drag:none}
-.bd-fl2v-shot-meta{color:#888;font-size:10px;flex-shrink:1;min-width:0;margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bd-fl2v-slots{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.bd-fl2v-slot-wrap{position:relative;min-width:0}
-.bd-fl2v-slot{position:relative;aspect-ratio:var(--fl2v-slot-ar,16/9);border:1px dashed #555;border-radius:4px;background:#111;overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.bd-fl2v-slot.has-img{border-style:solid;border-color:#444;cursor:grab}
-.bd-fl2v-slot.has-img:active{cursor:grabbing}
-.bd-fl2v-slot.drag-over{border-color:#4fff8f;border-style:solid;background:#152018}
-.bd-fl2v-slot.dragging{opacity:.45}
-.bd-fl2v-slot img{height:100%;width:auto;max-height:100%;display:block;pointer-events:none;flex-shrink:0}
-.bd-fl2v-slot .tag{position:absolute;top:4px;padding:1px 5px;border-radius:2px;font-size:9px;font-weight:700;line-height:1.4;pointer-events:none;z-index:2}
-.bd-fl2v-slot .tag.start{left:4px;right:auto;background:rgba(79,255,143,.92);color:#111}
-.bd-fl2v-slot .tag.end{left:auto;right:4px;background:rgba(240,160,48,.92);color:#111}
-.bd-fl2v-slot .ph{color:#666;font-size:10px;text-align:center;padding:4px;line-height:1.35;pointer-events:none}
+.dbzh3bd-fl2v-detail-wrap{width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:8px}
+.dbzh3bd-fl2v-group-bar{position:relative}
+.dbzh3bd-fl2v-help{margin-left:auto;position:relative;flex:0 0 auto;display:inline-flex;align-items:center}
+.dbzh3bd-fl2v-help-btn{width:22px;height:22px;border-radius:50%;border:1px solid #3a3a3a;background:#1c1c1c;color:#8d8;font-size:13px;font-weight:700;line-height:1;cursor:help;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.dbzh3bd-fl2v-help-btn:hover,.dbzh3bd-fl2v-help:focus-within .dbzh3bd-fl2v-help-btn{border-color:#4fff8f;color:#4fff8f}
+.dbzh3bd-fl2v-help-pop{display:none;position:absolute;right:0;top:calc(100% + 6px);width:min(560px,72vw);z-index:30;color:#aaa;font-size:11px;line-height:1.45;background:#181818;border:1px solid #333;border-radius:6px;padding:8px 10px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.dbzh3bd-fl2v-help:hover .dbzh3bd-fl2v-help-pop,.dbzh3bd-fl2v-help:focus-within .dbzh3bd-fl2v-help-pop{display:block}
+.dbzh3bd-fl2v-help-pop b{color:#4fff8f;font-weight:600}
+.dbzh3bd-fl2v-workbench{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;width:100%;box-sizing:border-box}
+.dbzh3bd-fl2v-workbench .dbzh3bd-live-sample{flex:1 1 320px;min-width:280px;max-width:560px;min-height:320px;display:flex;flex-direction:column}
+.dbzh3bd-fl2v-workbench .dbzh3bd-live-sample .dbzh3bd-live-sample-body{flex:1 1 auto;min-height:260px;max-height:none}
+.dbzh3bd-fl2v-workbench .dbzh3bd-live-sample .dbzh3bd-live-sample-body img{width:100%;height:100%;max-height:420px;object-fit:contain}
+.dbzh3bd-fl2v-workbench .dbzh3bd-fl2v-shots{flex:2 1 420px;min-width:220px}
+.dbzh3bd-fl2v-shots{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.dbzh3bd-fl2v-shot{width:220px;box-sizing:border-box;background:#1a1a1a;border:1px solid #333;border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:6px;cursor:default;transition:border-color .15s,opacity .15s}
+.dbzh3bd-fl2v-shot:hover{border-color:#555}
+.dbzh3bd-fl2v-shot.selected{border-color:#4fff8f;box-shadow:0 0 0 1px rgba(79,255,143,.35)}
+.dbzh3bd-fl2v-shot.shot-dragging{opacity:.4}
+.dbzh3bd-fl2v-shot.shot-drag-over{border-color:#5ec8ff;box-shadow:0 0 0 1px rgba(94,200,255,.45)}
+.dbzh3bd-fl2v-shot-head{display:flex;align-items:center;justify-content:flex-start;gap:6px;cursor:default;user-select:none;min-height:18px}
+.dbzh3bd-fl2v-shot-drag{display:flex;align-items:center;flex:0 1 auto;min-width:0;cursor:grab}
+.dbzh3bd-fl2v-shot-drag:active{cursor:grabbing}
+.dbzh3bd-fl2v-shot-head b{color:#ccc;font-size:12px}
+.dbzh3bd-fl2v-shot-cont{display:flex;align-items:center;position:relative;z-index:2;flex:0 0 auto;margin-left:2px}
+.dbzh3bd-fl2v-continuity{display:inline-flex;align-items:center;gap:3px;font-size:10px;color:#9ab;cursor:pointer;user-select:none;-webkit-user-drag:none;white-space:nowrap}
+.dbzh3bd-fl2v-continuity input{width:13px;height:13px;margin:0;cursor:pointer;accent-color:#6ab0ff;pointer-events:auto;-webkit-user-drag:none}
+.dbzh3bd-fl2v-shot-meta{color:#888;font-size:10px;flex-shrink:1;min-width:0;margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dbzh3bd-fl2v-slots{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dbzh3bd-fl2v-slot-wrap{position:relative;min-width:0}
+.dbzh3bd-fl2v-slot{position:relative;aspect-ratio:var(--fl2v-slot-ar,16/9);border:1px dashed #555;border-radius:4px;background:#111;overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dbzh3bd-fl2v-slot.has-img{border-style:solid;border-color:#444;cursor:grab}
+.dbzh3bd-fl2v-slot.has-img:active{cursor:grabbing}
+.dbzh3bd-fl2v-slot.drag-over{border-color:#4fff8f;border-style:solid;background:#152018}
+.dbzh3bd-fl2v-slot.dragging{opacity:.45}
+.dbzh3bd-fl2v-slot img{height:100%;width:auto;max-height:100%;display:block;pointer-events:none;flex-shrink:0}
+.dbzh3bd-fl2v-slot .tag{position:absolute;top:4px;padding:1px 5px;border-radius:2px;font-size:9px;font-weight:700;line-height:1.4;pointer-events:none;z-index:2}
+.dbzh3bd-fl2v-slot .tag.start{left:4px;right:auto;background:rgba(79,255,143,.92);color:#111}
+.dbzh3bd-fl2v-slot .tag.end{left:auto;right:4px;background:rgba(240,160,48,.92);color:#111}
+.dbzh3bd-fl2v-slot .ph{color:#666;font-size:10px;text-align:center;padding:4px;line-height:1.35;pointer-events:none}
 /* Clear sits outside the draggable slot so HTML5 DnD cannot steal the click. */
-.bd-fl2v-slot-wrap .x{position:absolute;right:1px;top:1px;width:24px;height:24px;padding:0;margin:0;border:0;box-sizing:border-box;display:none;align-items:center;justify-content:center;border-radius:4px;background:rgba(0,0,0,.78);color:#ff8a8a;font-size:18px;font-weight:700;line-height:1;cursor:pointer;z-index:6;user-select:none;-webkit-user-select:none;font-family:inherit;appearance:none;-webkit-appearance:none}
+.dbzh3bd-fl2v-slot-wrap .x{position:absolute;right:1px;top:1px;width:24px;height:24px;padding:0;margin:0;border:0;box-sizing:border-box;display:none;align-items:center;justify-content:center;border-radius:4px;background:rgba(0,0,0,.78);color:#ff8a8a;font-size:18px;font-weight:700;line-height:1;cursor:pointer;z-index:6;user-select:none;-webkit-user-select:none;font-family:inherit;appearance:none;-webkit-appearance:none}
 /* End-slot clear stays top-left so it doesn't cover the top-right 尾帧 badge. */
-.bd-fl2v-slot-wrap:has([data-slot="end"]) .x{left:1px;right:auto}
-.bd-fl2v-slot-wrap.has-img:hover .x,
-.bd-fl2v-slot-wrap:focus-within .x{display:flex}
-@media (hover:none){.bd-fl2v-slot-wrap.has-img .x{display:flex}}
-.bd-fl2v-slot-wrap .x:hover{background:rgba(160,30,30,.95);color:#fff}
-.bd-fl2v-shot-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.bd-fl2v-shot-row{display:flex;align-items:center;gap:6px;color:#ddd;font-size:11px;min-width:0}
-.bd-fl2v-shot-row input{width:56px}
-.bd-fl2v-shot-foot .bd-r2v-pick-existing{flex-shrink:0;cursor:pointer}
-.bd-fl2v-detail{width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;background:#1a1a1a;border:1px solid #333;border-radius:6px;padding:10px}
-.bd-fl2v-detail.hidden{display:none!important}
-.bd-fl2v-detail .bd-label{color:#888;font-size:10px;margin-top:2px}
-.bd-fl2v-detail textarea{width:100%;min-height:64px;background:#141414;border:1px solid #333;border-radius:4px;color:#eee;padding:6px;resize:vertical;font-size:11px;box-sizing:border-box;font-family:inherit;line-height:1.35}
-.bd-fl2v-detail textarea:disabled{opacity:.45;cursor:not-allowed}
-.bd-fl2v-total-wrap{display:inline-flex;align-items:center;gap:6px}
-.bd-fl2v-total-wrap.hidden{display:none!important}
-.bd-fl2v-total-wrap input:disabled{opacity:.75;cursor:default;color:#ccc}
+.dbzh3bd-fl2v-slot-wrap:has([data-slot="end"]) .x{left:1px;right:auto}
+.dbzh3bd-fl2v-slot-wrap.has-img:hover .x,
+.dbzh3bd-fl2v-slot-wrap:focus-within .x{display:flex}
+@media (hover:none){.dbzh3bd-fl2v-slot-wrap.has-img .x{display:flex}}
+.dbzh3bd-fl2v-slot-wrap .x:hover{background:rgba(160,30,30,.95);color:#fff}
+.dbzh3bd-fl2v-shot-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dbzh3bd-fl2v-shot-row{display:flex;align-items:center;gap:6px;color:#ddd;font-size:11px;min-width:0}
+.dbzh3bd-fl2v-shot-row input{width:56px}
+.dbzh3bd-fl2v-shot-foot .dbzh3bd-r2v-pick-existing{flex-shrink:0;cursor:pointer}
+.dbzh3bd-fl2v-detail{width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;background:#1a1a1a;border:1px solid #333;border-radius:6px;padding:10px}
+.dbzh3bd-fl2v-detail.hidden{display:none!important}
+.dbzh3bd-fl2v-detail .dbzh3bd-label{color:#888;font-size:10px;margin-top:2px}
+.dbzh3bd-fl2v-detail textarea{width:100%;min-height:64px;background:#141414;border:1px solid #333;border-radius:4px;color:#eee;padding:6px;resize:vertical;font-size:11px;box-sizing:border-box;font-family:inherit;line-height:1.35}
+.dbzh3bd-fl2v-detail textarea:disabled{opacity:.45;cursor:not-allowed}
+.dbzh3bd-fl2v-total-wrap{display:inline-flex;align-items:center;gap:6px}
+.dbzh3bd-fl2v-total-wrap.hidden{display:none!important}
+.dbzh3bd-fl2v-total-wrap input:disabled{opacity:.75;cursor:default;color:#ccc}
 `;
 
 const DEFAULT_TOTAL = defaultFrameCount("fl2v");
@@ -158,17 +159,17 @@ export function createFl2vSlotPair({ startImage = null, endImage = null } = {}) 
     const startUrl = startImage?.imageFile ? fl2vViewUrl(startImage.imageFile) : "";
     const endUrl = endImage?.imageFile ? fl2vViewUrl(endImage.imageFile) : "";
     const slots = document.createElement("div");
-    slots.className = "bd-fl2v-slots";
+    slots.className = "dbzh3bd-fl2v-slots";
     slots.innerHTML = `
-                <div class="bd-fl2v-slot-wrap${startUrl ? " has-img" : ""}">
-                    <div class="bd-fl2v-slot${startUrl ? " has-img" : ""}" data-slot="start" title="${t("tooltip.fl2vStartSlot")}">
+                <div class="dbzh3bd-fl2v-slot-wrap${startUrl ? " has-img" : ""}">
+                    <div class="dbzh3bd-fl2v-slot${startUrl ? " has-img" : ""}" data-slot="start" title="${t("tooltip.fl2vStartSlot")}">
                         ${startUrl ? `<span class="tag start">${t("fl2v.tag.start")}</span>` : ""}
                         ${startUrl ? `<img src="${startUrl}" alt="">` : `<span class="ph">${t("panel.fl2v.startRequired")}</span>`}
                     </div>
                     ${startUrl ? `<button type="button" class="x" data-clear="start" title="${t("tooltip.fl2vClear")}" draggable="false">×</button>` : ""}
                 </div>
-                <div class="bd-fl2v-slot-wrap${endUrl ? " has-img" : ""}">
-                    <div class="bd-fl2v-slot${endUrl ? " has-img" : ""}" data-slot="end" title="${t("tooltip.fl2vEndSlot")}">
+                <div class="dbzh3bd-fl2v-slot-wrap${endUrl ? " has-img" : ""}">
+                    <div class="dbzh3bd-fl2v-slot${endUrl ? " has-img" : ""}" data-slot="end" title="${t("tooltip.fl2vEndSlot")}">
                         ${endUrl ? `<span class="tag end">${t("fl2v.tag.end")}</span>` : ""}
                         ${endUrl ? `<img src="${endUrl}" alt="">` : `<span class="ph">${t("panel.fl2v.endOptional")}</span>`}
                     </div>
@@ -789,27 +790,27 @@ export function openFl2vInsert() {}
 
 export function mountFl2vPanel(parent) {
     const wrap = document.createElement("div");
-    wrap.className = "bd-fl2v-detail-wrap";
+    wrap.className = "dbzh3bd-fl2v-detail-wrap";
     wrap.innerHTML = `
-        <div class="bd-batch-toolbar bd-fl2v-group-bar">
-            <button type="button" class="bd-btn bd-btn-primary" data-a="fl2v-add-shot" data-i18n="toolbar.addShot" data-i18n-title="tooltip.addShot">添加一组</button>
-            <button type="button" class="bd-btn" data-a="fl2v-group-prev" data-i18n="toolbar.prevGroup" data-i18n-title="tooltip.prevGroup">上一组</button>
-            <button type="button" class="bd-btn" data-a="fl2v-group-next" data-i18n="toolbar.nextGroup" data-i18n-title="tooltip.nextGroup">下一组</button>
-            <button type="button" class="bd-btn" data-a="fl2v-duplicate" data-i18n="toolbar.duplicateGroup" data-i18n-title="tooltip.duplicateGroup">复制当前分组</button>
-            <button type="button" class="bd-btn bd-btn-danger" data-a="fl2v-del" data-i18n="toolbar.deleteCurrentGroup" data-i18n-title="tooltip.deleteCurrentGroup">删除当前分组</button>
-            <span class="bd-fl2v-help">
-                <button type="button" class="bd-fl2v-help-btn" aria-label="怎么用">?</button>
-                <div class="bd-fl2v-help-pop" role="tooltip">
+        <div class="dbzh3bd-batch-toolbar dbzh3bd-fl2v-group-bar">
+            <button type="button" class="dbzh3bd-btn dbzh3bd-btn-primary" data-a="fl2v-add-shot" data-i18n="toolbar.addShot" data-i18n-title="tooltip.addShot">添加一组</button>
+            <button type="button" class="dbzh3bd-btn" data-a="fl2v-group-prev" data-i18n="toolbar.prevGroup" data-i18n-title="tooltip.prevGroup">上一组</button>
+            <button type="button" class="dbzh3bd-btn" data-a="fl2v-group-next" data-i18n="toolbar.nextGroup" data-i18n-title="tooltip.nextGroup">下一组</button>
+            <button type="button" class="dbzh3bd-btn" data-a="fl2v-duplicate" data-i18n="toolbar.duplicateGroup" data-i18n-title="tooltip.duplicateGroup">复制当前分组</button>
+            <button type="button" class="dbzh3bd-btn dbzh3bd-btn-danger" data-a="fl2v-del" data-i18n="toolbar.deleteCurrentGroup" data-i18n-title="tooltip.deleteCurrentGroup">删除当前分组</button>
+            <span class="dbzh3bd-fl2v-help">
+                <button type="button" class="dbzh3bd-fl2v-help-btn" aria-label="怎么用">?</button>
+                <div class="dbzh3bd-fl2v-help-pop" role="tooltip">
                     <b data-i18n="panel.fl2v.howToTitle">怎么用</b>：
                     <span data-i18n-html="panel.fl2v.hint"></span>
                 </div>
             </span>
         </div>
-        <div class="bd-fl2v-workbench" data-r="fl2v-workbench">
-            <div class="bd-fl2v-shots" data-r="fl2v-shots"></div>
+        <div class="dbzh3bd-fl2v-workbench" data-r="fl2v-workbench">
+            <div class="dbzh3bd-fl2v-shots" data-r="fl2v-shots"></div>
         </div>
-        <div class="bd-fl2v-detail hidden" data-r="fl2v-detail">
-            <span class="bd-label" data-i18n="panel.fl2v.shotPrompt">本镜提示词</span>
+        <div class="dbzh3bd-fl2v-detail hidden" data-r="fl2v-detail">
+            <span class="dbzh3bd-label" data-i18n="panel.fl2v.shotPrompt">本镜提示词</span>
             <textarea data-r="fl2v-prompt" data-i18n-placeholder="placeholder.fl2vShot" placeholder=""></textarea>
             <textarea data-r="fl2v-negative" class="hidden" hidden aria-hidden="true"></textarea>
         </div>
@@ -820,7 +821,7 @@ export function mountFl2vPanel(parent) {
     if (hintBody) hintBody.innerHTML = t("panel.fl2v.hint");
     return {
         root: wrap,
-        hint: wrap.querySelector(".bd-fl2v-help-pop"),
+        hint: wrap.querySelector(".dbzh3bd-fl2v-help-pop"),
         workbench: wrap.querySelector('[data-r="fl2v-workbench"]'),
         shotsEl: wrap.querySelector('[data-r="fl2v-shots"]'),
         detail: wrap.querySelector('[data-r="fl2v-detail"]'),
@@ -908,8 +909,8 @@ export function applyFl2vSlotAspect(editor) {
     ui.root.style.setProperty("--fl2v-slot-ar", `${width} / ${height}`);
 }
 
-const FL2V_SLOT_MIME = "application/x-minimax-fl2v-slot";
-const FL2V_SHOT_MIME = "application/x-minimax-fl2v-shot";
+const FL2V_SLOT_MIME = "application/x-dbzh3fl2v-slot";
+const FL2V_SHOT_MIME = "application/x-dbzh3fl2v-shot";
 
 /** Swap two shot groups in place (whole card: images + duration + prompts). */
 export function swapFl2vShots(editor, fromIndex, toIndex) {
@@ -934,7 +935,7 @@ function bindFl2vShotCardDnD(editor, cardEl, shotIndex) {
     // Drag only the title — never the header checkbox. Nearby draggable=true
     // swallows 引用上段 clicks on Windows.
     cardEl.draggable = false;
-    const handles = cardEl.querySelectorAll(".bd-fl2v-shot-drag");
+    const handles = cardEl.querySelectorAll(".dbzh3bd-fl2v-shot-drag");
     if (handles.length) {
         const onDragStart = (e) => {
             editor._fl2vShotDrag = true;
@@ -952,7 +953,7 @@ function bindFl2vShotCardDnD(editor, cardEl, shotIndex) {
         const onDragEnd = () => {
             cardEl.classList.remove("shot-dragging");
             editor._fl2vShotDragFrom = null;
-            editor.fl2vUi?.shotsEl?.querySelectorAll(".bd-fl2v-shot.shot-drag-over")
+            editor.fl2vUi?.shotsEl?.querySelectorAll(".dbzh3bd-fl2v-shot.shot-drag-over")
                 .forEach((el) => el.classList.remove("shot-drag-over"));
             setTimeout(() => { editor._fl2vShotDrag = false; }, 0);
         };
@@ -1122,7 +1123,7 @@ function bindFl2vSlotDnD(editor, slotEl, shotIndex, slotKind) {
     slotEl.addEventListener("dragend", () => {
         slotEl.classList.remove("dragging");
         editor._fl2vDragFrom = null;
-        editor.fl2vUi?.shotsEl?.querySelectorAll(".bd-fl2v-slot.drag-over")
+        editor.fl2vUi?.shotsEl?.querySelectorAll(".dbzh3bd-fl2v-slot.drag-over")
             .forEach((el) => el.classList.remove("drag-over"));
         setTimeout(() => { editor._fl2vSlotDrag = false; }, 0);
     });
@@ -1204,7 +1205,7 @@ function renderFl2vShotCards(editor) {
     ui.shotsEl.innerHTML = "";
     shots.forEach((shot, i) => {
         const card = document.createElement("div");
-        card.className = "bd-fl2v-shot" + (i === editor.selectedIndex ? " selected" : "");
+        card.className = "dbzh3bd-fl2v-shot" + (i === editor.selectedIndex ? " selected" : "");
         card.dataset.shotIndex = String(i);
         const fc = shotFrameCount(shot, fl2vFps(editor));
         const badge = shot.startImage?.imageFile && shot.endImage?.imageFile
@@ -1218,23 +1219,23 @@ function renderFl2vShotCards(editor) {
         const showCont = masterCont && i > 0 && (shots.length >= 2);
         const contChecked = isSegmentContinuityFromPrev(shot, i);
         card.innerHTML = `
-            <div class="bd-fl2v-shot-head">
-                <span class="bd-fl2v-shot-drag"><b>${t("panel.fl2v.shotN", { n: i + 1 })}</b></span>
-                ${showCont ? `<div class="bd-fl2v-shot-cont"><label class="bd-fl2v-continuity" draggable="false" title="${t("tooltip.segmentContinuityFromPrev")}"><input type="checkbox" data-r="shot-continuity" ${contChecked ? "checked" : ""}><span>${t("batch.continuityFromPrev")}</span></label></div>` : ""}
-                <span class="bd-fl2v-shot-meta">${badge} · ${fc}f</span>
+            <div class="dbzh3bd-fl2v-shot-head">
+                <span class="dbzh3bd-fl2v-shot-drag"><b>${t("panel.fl2v.shotN", { n: i + 1 })}</b></span>
+                ${showCont ? `<div class="dbzh3bd-fl2v-shot-cont"><label class="dbzh3bd-fl2v-continuity" draggable="false" title="${t("tooltip.segmentContinuityFromPrev")}"><input type="checkbox" data-r="shot-continuity" ${contChecked ? "checked" : ""}><span>${t("batch.continuityFromPrev")}</span></label></div>` : ""}
+                <span class="dbzh3bd-fl2v-shot-meta">${badge} · ${fc}f</span>
             </div>
             ${createFl2vSlotPair({ startImage: shot.startImage, endImage: shot.endImage }).outerHTML}
-            <div class="bd-fl2v-shot-foot">
-                <label class="bd-fl2v-shot-row" title="${t("tooltip.fl2vShotDuration")}">
+            <div class="dbzh3bd-fl2v-shot-foot">
+                <label class="dbzh3bd-fl2v-shot-row" title="${t("tooltip.fl2vShotDuration")}">
                     ${t("panel.fl2v.duration")}
-                    <input type="number" class="bd-num" data-r="shot-sec" min="${minDurationSec()}" max="${maxDurationSec()}" step="0.1" value="${shot.durationSec}">
+                    <input type="number" class="dbzh3bd-num" data-r="shot-sec" min="${minDurationSec()}" max="${maxDurationSec()}" step="0.1" value="${shot.durationSec}">
                     ${t("panel.fl2v.seconds")}
                 </label>
-                <button type="button" class="bd-r2v-pick-existing" data-a="fl2v-pick-existing" title="${t("mediaPicker.pickExistingHint")}">${t("mediaPicker.pickExisting")}</button>
+                <button type="button" class="dbzh3bd-r2v-pick-existing" data-a="fl2v-pick-existing" title="${t("mediaPicker.pickExistingHint")}">${t("mediaPicker.pickExisting")}</button>
             </div>
         `;
         card.addEventListener("click", (e) => {
-            if (e.target.closest("[data-slot], [data-clear], input, .bd-fl2v-slot-wrap, .bd-fl2v-continuity, .bd-fl2v-shot-cont, [data-a='fl2v-pick-existing']")) return;
+            if (e.target.closest("[data-slot], [data-clear], input, .dbzh3bd-fl2v-slot-wrap, .dbzh3bd-fl2v-continuity, .dbzh3bd-fl2v-shot-cont, [data-a='fl2v-pick-existing']")) return;
             if (editor._fl2vShotDrag || editor._fl2vSlotDrag) return;
             if (editor.selectedIndex !== i) flushFl2vPromptDraft(editor);
             editor.selectedIndex = i;
@@ -1680,7 +1681,7 @@ export function setFl2vToolbar(editor, enabled) {
     for (const btn of disable) {
         if (!btn) continue;
         btn.disabled = enabled;
-        btn.classList.toggle("bd-disabled", enabled);
+        btn.classList.toggle("dbzh3bd-disabled", enabled);
         btn.classList.toggle("hidden", enabled);
     }
     if (editor.equalCountInput) {
@@ -1695,7 +1696,7 @@ export function setFl2vToolbar(editor, enabled) {
         del.disabled = true;
     } else if (del && !externalLocked) {
         del.disabled = false;
-        del.classList.remove("bd-disabled", "hidden");
+        del.classList.remove("dbzh3bd-disabled", "hidden");
         del.textContent = t("toolbar.deleteSegment");
         del.title = t("tooltip.deleteSegment");
         del.setAttribute("data-i18n", "toolbar.deleteSegment");

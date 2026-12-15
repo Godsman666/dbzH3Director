@@ -1,3 +1,4 @@
+# Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
 """Image and video preprocessing for Bernini semantic context streams."""
 
 from __future__ import annotations
@@ -166,7 +167,7 @@ def resolve_output_dimensions(
     fixed_height: int = 480,
     stride: int = 32,
 ) -> tuple[int, int, int, str]:
-    """Return (width, height, ref_max_size, mode) for MiniMax H3 Director output.
+    """Return (width, height, ref_max_size, mode) for dbzH3Director output.
 
     ``stride`` defaults to 32 (H3 patch grid). Using 16 can yield e.g. 496×864
     which encodes to an odd latent width and crashes ``patchify_video``.

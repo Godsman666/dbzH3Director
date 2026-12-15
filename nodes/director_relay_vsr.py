@@ -1,4 +1,5 @@
-"""Graph packer: RelayVSR upscale settings for MiniMax H3 Director.vsr."""
+# Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
+"""Graph packer: RelayVSR upscale settings for dbzH3Director.vsr."""
 
 from __future__ import annotations
 
@@ -7,11 +8,11 @@ import comfy.samplers
 from ..director.relay_vsr.pack import (
     DEFAULT_SAMPLER,
     DEFAULT_SCHEDULER,
-    MMX_DIR_VSR,
+    DBZ_H3_DIR_VSR,
     pack_relay_vsr,
 )
 
-_CATEGORY = "MiniMaxH3"
+_CATEGORY = "大冰子导演台"
 
 
 class MiniMaxH3DirectorRelayVSR:
@@ -107,7 +108,7 @@ class MiniMaxH3DirectorRelayVSR:
             },
         }
 
-    RETURN_TYPES = (MMX_DIR_VSR,)
+    RETURN_TYPES = (DBZ_H3_DIR_VSR,)
     RETURN_NAMES = ("vsr",)
     FUNCTION = "pack"
     CATEGORY = _CATEGORY

@@ -1,3 +1,4 @@
+// Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 import {
@@ -581,7 +582,7 @@ function findDirectorWidget(node, name) {
 }
 
 /**
- * cache_name 被 widget 重排坑过一次：旧工作流里它抢到了 BDGROUP 分组标题
+ * cache_name 被 widget 重排坑过一次：旧工作流里它抢到了 DBZ_H3_GROUP_HEADER 分组标题
  * （「性能」这类字符串）并被原样存进 widgets_values(_named)。分组标题不可能
  * 是合法缓存目录名 → 命中就复位成默认值（空），让后端回退用节点 id。
  */
@@ -631,7 +632,7 @@ function restoreDirectorWidgetsFromSaved(node, data) {
             // ⛔ named 里**没有**的 widget = 保存这份工作流时还不存在的新控件。
             //    configure 阶段 ComfyUI 是按**下标**塞 widgets_values 的，而本节点
             //    运行期会重排 widget 顺序（性能组搬家），下标对不上就会把邻居的值
-            //    塞给新控件 —— 实测 cache_name 因此拿到了 BDGROUP「性能」的字符串。
+            //    塞给新控件 —— 实测 cache_name 因此拿到了 DBZ_H3_GROUP_HEADER「性能」的字符串。
             //    这里按后端声明的默认值兜底，把新控件复位。
             for (const w of node.widgets ?? []) {
                 if (!w?.name || w.serialize === false) continue;
@@ -926,7 +927,7 @@ function makeGroupHeaderWidget(inputName, inputData) {
     const i18nKey = DIRECTOR_GROUP_LABEL_KEYS[inputName];
     const label = i18nKey ? t(i18nKey) : (opts.default || opts.label || inputName);
     const el = document.createElement("div");
-    el.className = "bd-widget-group";
+    el.className = "dbzh3bd-widget-group";
     el.textContent = label;
     el.style.cssText = [
         "width:100%;box-sizing:border-box;margin:8px 0 4px;padding:6px 10px",
@@ -937,7 +938,7 @@ function makeGroupHeaderWidget(inputName, inputData) {
     ].join(";");
     return {
         name: inputName,
-        type: "BDGROUP",
+        type: "DBZ_H3_GROUP_HEADER",
         value: label,
         label: "",
         element: el,
@@ -963,451 +964,451 @@ const STYLES = `
 /* min-height = content only; height:100% fills LiteGraph free space without raising
    getMinHeight (avoids Vue-node ResizeObserver feedback growth).
    overflow:hidden keeps run-status from painting past the node bottom edge. */
-.mmx-host{width:100%;box-sizing:border-box;display:flex;flex-direction:column;min-height:var(--comfy-widget-min-height,0px);height:100%;max-height:100%;overflow:hidden}
+.dbzh3-host{width:100%;box-sizing:border-box;display:flex;flex-direction:column;min-height:var(--comfy-widget-min-height,0px);height:100%;max-height:100%;overflow:hidden}
 /* Default: fill allocated box. Batch-fill mode stretches list into leftover space. */
-.bd-wrap{font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;color:#e0e0e0;font-size:11px;display:flex;flex-direction:column;gap:6px;width:100%;box-sizing:border-box;position:relative;min-height:0;height:100%;flex:1 1 auto;overflow:hidden}
-.bd-wrap.bd-batch-fill{height:100%!important;min-height:0!important;max-height:100%;flex:1 1 0;overflow:hidden}
-.bd-main{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;width:100%}
+.dbzh3bd-wrap{font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;color:#e0e0e0;font-size:11px;display:flex;flex-direction:column;gap:6px;width:100%;box-sizing:border-box;position:relative;min-height:0;height:100%;flex:1 1 auto;overflow:hidden}
+.dbzh3bd-wrap.dbzh3bd-batch-fill{height:100%!important;min-height:0!important;max-height:100%;flex:1 1 0;overflow:hidden}
+.dbzh3bd-main{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;width:100%}
 /*
- * Batch is inside .bd-main (sibling of .bd-split which holds 公共参数).
- * Main grows with the node; .bd-split may shrink/scroll so .bd-batch always keeps space.
+ * Batch is inside .dbzh3bd-main (sibling of .dbzh3bd-split which holds 公共参数).
+ * Main grows with the node; .dbzh3bd-split may shrink/scroll so .dbzh3bd-batch always keeps space.
  */
-.bd-wrap.bd-batch-fill .bd-main{flex:1 1 0;min-height:0;overflow:hidden}
-.bd-wrap.bd-batch-fill .bd-main>:not(.bd-batch):not(.bd-split){flex:0 0 auto}
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-main{flex:1 1 0;min-height:0;overflow:hidden}
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-main>:not(.dbzh3bd-batch):not(.dbzh3bd-split){flex:0 0 auto}
 /* 公共参数区：标题栏不参与压缩（否则时间轴很高时会被挤成 0）。
    展开后最多占 42% 并内部滚动，避免把素材组挤出视口。 */
-.bd-wrap.bd-batch-fill .bd-main>.bd-split{
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-main>.dbzh3bd-split{
   flex:0 0 auto;min-height:0;max-height:42%;overflow:auto;width:100%
 }
-.bd-wrap.bd-batch-fill .bd-main>.bd-split.bd-split-dual{max-height:62%}
-.bd-wrap.bd-batch-fill .bd-main>.bd-split:not(.hidden){
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-main>.dbzh3bd-split.dbzh3bd-split-dual{max-height:62%}
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-main>.dbzh3bd-split:not(.hidden){
   min-height:44px
 }
-.bd-wrap.bd-batch-fill .bd-main>.bd-batch:not(.hidden){
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-main>.dbzh3bd-batch:not(.hidden){
   flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-direction:column
 }
-.bd-wrap.bd-batch-fill .bd-batch-toolbar,.bd-wrap.bd-batch-fill .bd-batch-i2v-notice,.bd-wrap.bd-batch-fill .bd-batch-picker{flex-shrink:0}
-.bd-wrap.bd-batch-fill .bd-batch-list{
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-batch-toolbar,.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-batch-i2v-notice,.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-batch-picker{flex-shrink:0}
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-batch-list{
   flex:1 1 0;min-height:0;max-height:none!important;overflow-y:auto;height:auto;
   display:flex;flex-direction:column
 }
-.bd-wrap.bd-batch-fill .bd-run-status{flex:0 0 auto;margin-top:0;flex-shrink:0}
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-run-status{flex:0 0 auto;margin-top:0;flex-shrink:0}
 /* Fixed min so progress text wrap does not change node chrome height every tick. */
-.bd-run-status{min-height:52px;box-sizing:border-box}
+.dbzh3bd-run-status{min-height:52px;box-sizing:border-box}
 /* Solo material group fills the viewport by default, but may grow beyond it when
    the user drags the rich prompt editor. The list then scrolls instead of
    clipping the editor or forcing its height back to auto. */
-.bd-wrap.bd-batch-fill .bd-batch-list.bd-batch-solo>.bd-batch-card{flex:1 1 auto;min-height:0;align-self:stretch}
-.bd-wrap.bd-batch-fill .bd-batch-list.bd-batch-solo>.bd-batch-card.bd-batch-r2v{
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-batch-list.dbzh3bd-batch-solo>.dbzh3bd-batch-card{flex:1 1 auto;min-height:0;align-self:stretch}
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-batch-list.dbzh3bd-batch-solo>.dbzh3bd-batch-card.dbzh3bd-batch-r2v{
   display:flex;flex-direction:column;flex:0 0 auto!important;min-height:100%;height:auto!important
 }
-.bd-wrap.bd-batch-fill .bd-batch-list.bd-batch-solo .bd-batch-r2v-body{
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-batch-list.dbzh3bd-batch-solo .dbzh3bd-batch-r2v-body{
   flex:0 0 auto;min-height:280px;max-height:none;align-self:stretch
 }
-.bd-wrap.bd-batch-fill .bd-batch-list.bd-batch-solo .bd-batch-r2v-main{
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-batch-list.dbzh3bd-batch-solo .dbzh3bd-batch-r2v-main{
   flex:0 0 auto;min-height:0;height:auto;max-height:none
 }
-.bd-wrap.bd-batch-fill .bd-batch-list.bd-batch-solo .bd-batch-prompts{
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-batch-list.dbzh3bd-batch-solo .dbzh3bd-batch-prompts{
   flex:0 0 auto;min-height:140px;max-height:none;overflow:visible
 }
-.bd-wrap.bd-batch-fill .bd-batch-list.bd-batch-solo .bd-token-wrap{
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-batch-list.dbzh3bd-batch-solo .dbzh3bd-token-wrap{
   flex:0 0 auto;min-height:120px;max-height:none;height:auto;overflow:visible
 }
-.bd-wrap.bd-batch-fill .bd-batch-list.bd-batch-solo .bd-token-editor{
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-batch-list.dbzh3bd-batch-solo .dbzh3bd-token-editor{
   flex:0 0 auto;min-height:120px;max-height:none;height:360px;overflow:auto;resize:vertical
 }
-.bd-wrap.bd-batch-fill .bd-batch-list.bd-batch-solo>.bd-batch-card.bd-batch-plain,
-.bd-wrap.bd-batch-fill .bd-batch-list.bd-batch-solo>.bd-batch-card.bd-batch-source,
-.bd-wrap.bd-batch-fill .bd-batch-list.bd-batch-solo>.bd-batch-card.bd-batch-fl2v,
-.bd-wrap.bd-batch-fill .bd-batch-list.bd-batch-solo>.bd-batch-card.bd-batch-refs:not(.bd-batch-r2v){
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-batch-list.dbzh3bd-batch-solo>.dbzh3bd-batch-card.dbzh3bd-batch-plain,
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-batch-list.dbzh3bd-batch-solo>.dbzh3bd-batch-card.dbzh3bd-batch-source,
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-batch-list.dbzh3bd-batch-solo>.dbzh3bd-batch-card.dbzh3bd-batch-fl2v,
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-batch-list.dbzh3bd-batch-solo>.dbzh3bd-batch-card.dbzh3bd-batch-refs:not(.dbzh3bd-batch-r2v){
   /* Header stays compact; leftover height goes to the prompt row (not a blank gap). */
   grid-template-rows:auto minmax(0,1fr);
   align-content:stretch
 }
-.bd-wrap.bd-batch-fill .bd-batch-list.bd-batch-solo>.bd-batch-card.bd-batch-plain .bd-batch-head,
-.bd-wrap.bd-batch-fill .bd-batch-list.bd-batch-solo>.bd-batch-card.bd-batch-source .bd-batch-head,
-.bd-wrap.bd-batch-fill .bd-batch-list.bd-batch-solo>.bd-batch-card.bd-batch-fl2v .bd-batch-head,
-.bd-wrap.bd-batch-fill .bd-batch-list.bd-batch-solo>.bd-batch-card.bd-batch-refs:not(.bd-batch-r2v) .bd-batch-head{align-self:start}
-.bd-wrap.bd-batch-fill .bd-batch-list.bd-batch-solo>.bd-batch-card.bd-batch-plain .bd-batch-prompts,
-.bd-wrap.bd-batch-fill .bd-batch-list.bd-batch-solo>.bd-batch-card.bd-batch-source .bd-batch-prompts,
-.bd-wrap.bd-batch-fill .bd-batch-list.bd-batch-solo>.bd-batch-card.bd-batch-fl2v .bd-batch-prompts,
-.bd-wrap.bd-batch-fill .bd-batch-list.bd-batch-solo>.bd-batch-card.bd-batch-refs:not(.bd-batch-r2v) .bd-batch-prompts{
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-batch-list.dbzh3bd-batch-solo>.dbzh3bd-batch-card.dbzh3bd-batch-plain .dbzh3bd-batch-head,
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-batch-list.dbzh3bd-batch-solo>.dbzh3bd-batch-card.dbzh3bd-batch-source .dbzh3bd-batch-head,
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-batch-list.dbzh3bd-batch-solo>.dbzh3bd-batch-card.dbzh3bd-batch-fl2v .dbzh3bd-batch-head,
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-batch-list.dbzh3bd-batch-solo>.dbzh3bd-batch-card.dbzh3bd-batch-refs:not(.dbzh3bd-batch-r2v) .dbzh3bd-batch-head{align-self:start}
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-batch-list.dbzh3bd-batch-solo>.dbzh3bd-batch-card.dbzh3bd-batch-plain .dbzh3bd-batch-prompts,
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-batch-list.dbzh3bd-batch-solo>.dbzh3bd-batch-card.dbzh3bd-batch-source .dbzh3bd-batch-prompts,
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-batch-list.dbzh3bd-batch-solo>.dbzh3bd-batch-card.dbzh3bd-batch-fl2v .dbzh3bd-batch-prompts,
+.dbzh3bd-wrap.dbzh3bd-batch-fill .dbzh3bd-batch-list.dbzh3bd-batch-solo>.dbzh3bd-batch-card.dbzh3bd-batch-refs:not(.dbzh3bd-batch-r2v) .dbzh3bd-batch-prompts{
   height:100%;min-height:0;max-height:100%;overflow:hidden;align-self:stretch
 }
-.bd-modal-overlay{position:absolute;inset:0;z-index:200;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;border-radius:6px}
-.bd-modal{background:#1e1e1e;border:1px solid #333;border-radius:6px;padding:12px;width:100%;max-width:460px;max-height:calc(100% - 8px);display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 28px rgba(0,0,0,.5)}
-.bd-modal-title{color:#e0e0e0;font-size:12px;font-weight:600;line-height:1.35}
-.bd-modal-body{color:#aaa;font-size:11px;line-height:1.5;white-space:pre-wrap}
-.bd-modal-body.hidden{display:none}
-.bd-modal-list{flex:1;min-height:140px;max-height:240px;overflow:auto;background:#181818;border:1px solid #333;border-radius:6px;padding:4px;display:flex;flex-direction:column;gap:2px}
-.bd-modal-list.hidden{display:none}
-.bd-modal-item{padding:7px 8px;border-radius:4px;cursor:pointer;color:#ccc;font-size:11px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid transparent}
-.bd-modal-item:hover{background:#252525;color:#eee}
-.bd-modal-item.selected{background:#2a2a2a;border-color:#4fff8f;color:#fff}
-.bd-modal-actions{display:flex;gap:8px;justify-content:flex-end;flex-shrink:0}
-.bd-media-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.bd-media-head .bd-modal-title{flex:1;min-width:0;padding-top:4px}
-.bd-media-head-actions{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
-.bd-media-status{color:#999;font-size:11px;line-height:1.4;min-height:15px}
-.bd-media-modal{max-width:860px}
-.bd-media-modal .bd-btn-primary{background:#2f9e44;border-color:#3cb054;color:#fff}
-.bd-media-modal .bd-btn-primary:hover{background:#38b04a;border-color:#4bc45c;color:#fff}
-.bd-media-body{display:grid;grid-template-columns:minmax(320px,1.2fr) minmax(240px,.8fr);gap:10px;min-height:280px}
-.bd-media-left,.bd-media-right{display:flex;flex-direction:column;gap:8px;min-width:0}
-.bd-media-table{width:100%;min-height:220px;max-height:320px;background:#141414;border:1px solid #333;border-radius:6px;color:#eee;box-sizing:border-box;flex:1;display:flex;flex-direction:column;overflow:hidden;outline:none}
-.bd-media-thead{display:grid;grid-template-columns:minmax(0,1fr) 86px 128px;flex-shrink:0;border-bottom:1px solid #333;background:#1a1a1a}
-.bd-media-th{appearance:none;background:transparent;border:none;color:#8e8e8e;font-size:11px;text-align:left;padding:8px 10px;cursor:pointer;display:flex;align-items:center;gap:5px;min-width:0;font-family:inherit;line-height:1.35}
-.bd-media-th:hover{color:#ddd}
-.bd-media-th.is-active{color:#d8d8d8}
-.bd-media-sort{display:inline-block;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;opacity:0;flex-shrink:0}
-.bd-media-th.is-active .bd-media-sort{opacity:1;border-top:5px solid #6ea8ff;border-bottom:0}
-.bd-media-th.is-active.is-asc .bd-media-sort{border-top:0;border-bottom:5px solid #6ea8ff}
-.bd-media-tbody{flex:1;overflow:auto;min-height:0}
-.bd-media-tr{display:grid;grid-template-columns:minmax(0,1fr) 86px 128px;align-items:center;cursor:pointer;border-bottom:1px solid #262626;color:#ddd;font-size:11px;line-height:1.35}
-.bd-media-table.bd-media-nodims .bd-media-thead,
-.bd-media-table.bd-media-nodims .bd-media-tr{grid-template-columns:minmax(0,1fr) 128px}
-.bd-media-tr:hover{background:#222}
-.bd-media-tr.selected{background:#2c2c2c}
-.bd-media-td{padding:8px 10px;min-width:0}
-.bd-media-td-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#eee}
-.bd-media-td-dims,.bd-media-td-time{color:#9a9a9a;white-space:nowrap;font-variant-numeric:tabular-nums}
-.bd-media-empty-row{padding:18px 10px;color:#666;font-size:11px;text-align:center}
-.bd-media-preview{flex:1;min-height:220px;background:#111;border:1px solid #333;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
-.bd-media-preview img,.bd-media-preview video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
-.bd-media-preview-empty{padding:18px;color:#666;font-size:11px;line-height:1.45;text-align:center}
-.bd-media-meta{display:flex;flex-direction:column;gap:4px;color:#9a9a9a;font-size:10px;line-height:1.45;word-break:break-all}
-.bd-media-view-toggle{display:inline-flex;gap:4px}
-.bd-media-view-toggle .bd-btn.active{border-color:#4fff8f;color:#4fff8f}
-.bd-media-gallery{display:none;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;align-items:start;gap:8px;width:100%;height:min(48vh,320px);min-height:180px;flex:0 1 auto;overflow-y:scroll;overflow-x:hidden;padding:8px;box-sizing:border-box;background:#141414;border:1px solid #333;border-radius:6px;scrollbar-width:auto;scrollbar-color:#687783 #151515}
-.bd-media-gallery .bd-media-empty-row{grid-column:1/-1}
-.bd-media-left.is-thumbs .bd-media-table{display:none}
-.bd-media-left.is-thumbs .bd-media-gallery{display:grid}
-.bd-media-card{appearance:none;position:relative;min-width:0;padding:4px;background:#161616;border:1px solid #333;border-radius:6px;color:#ddd;cursor:pointer;text-align:left;font:inherit;overflow:hidden}
-.bd-media-card:hover,.bd-media-card.selected{border-color:#4fff8f;background:#202820}
-.bd-media-card img,.bd-media-card video,.bd-media-card .bd-media-card-audio{display:block;width:100%;height:94px;object-fit:cover;background:#090909;border-radius:4px}
-.bd-media-card-audio{display:flex;align-items:center;justify-content:center;color:#9a9a9a;font-size:28px}
-.bd-media-card-has-video::after{content:"▶";position:absolute;right:8px;bottom:22px;width:18px;height:18px;border-radius:9px;background:rgba(0,0,0,.55);color:#fff;font-size:9px;line-height:18px;text-align:center;pointer-events:none}
-.bd-media-card-name{display:block;padding:5px 2px 1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;line-height:1.35}
-.bd-toolbar-wrap{display:flex;flex-direction:column;gap:4px;width:100%;position:relative;z-index:20}
-.bd-toolbar{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:6px;width:100%}
-.bd-menu{position:relative;display:inline-flex;align-items:stretch;gap:0;height:29px;box-sizing:border-box;flex:0 0 auto;padding:0;border:1px solid #4fff8f;border-radius:4px;background:#1a3a2a;overflow:visible}
-.bd-menu.hidden{display:none!important}
-.bd-menu>[data-a="video"],.bd-menu>.bd-menu-caret{margin:0!important;border:none!important;border-radius:0!important;background:transparent;box-shadow:none;height:100%;min-height:0;padding:0 12px;color:#4fff8f}
-.bd-menu>[data-a="video"]{border-radius:3px 0 0 3px!important}
-.bd-menu>.bd-menu-caret{border-left:1px solid rgba(79,255,143,.45)!important;border-radius:0 3px 3px 0!important;min-width:26px;padding:0 8px}
-.bd-menu.bd-menu-single>[data-a="video"]{border-radius:3px!important}
-.bd-menu>.bd-btn:hover{background:rgba(255,255,255,.06)}
-.bd-menu-caret.hidden{display:none!important}
-.bd-menu-list{position:absolute;z-index:30;top:calc(100% + 4px);left:0;min-width:128px;display:flex;flex-direction:column;gap:4px;padding:4px;background:#1a1a1a;border:1px solid #333;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-.bd-menu-list.hidden{display:none!important}
-.bd-menu-list .bd-btn{width:100%;justify-content:flex-start;height:28px}
-.bd-equal-host{position:relative;display:inline-flex;align-items:center;height:29px}
-.bd-equal-host>.bd-btn{height:29px;min-height:29px}
-.bd-equal-pop{position:absolute;z-index:30;top:calc(100% + 4px);left:0;display:flex;align-items:center;flex-wrap:nowrap;gap:6px;width:max-content;padding:8px;background:#1a1a1a;border:1px solid #333;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-.bd-equal-pop.hidden{display:none!important}
-.bd-equal-pop label{color:#aaa;font-size:11px;white-space:nowrap}
-.bd-equal-pop [data-a="equal-confirm"]{white-space:nowrap;flex:0 0 auto;padding:6px 18px}
-.bd-remake-task{display:inline-flex;align-items:stretch;gap:0;height:29px;margin:0;padding:0 0 0 8px;border:1px solid #2f5a40;border-radius:4px;background:#1a2a22;color:#ddd;font-size:11px;user-select:none;white-space:nowrap;box-sizing:border-box}
-.bd-remake-task.hidden{display:none!important}
-.bd-remake-task>label{display:inline-flex;align-items:center;gap:4px;margin:0;padding-right:8px;cursor:pointer}
-.bd-remake-task input{margin:0;width:13px;height:13px;accent-color:#4fff8f}
-.bd-remake-task [data-r="remake-mode"]{height:100%;margin:0;padding:0 6px;border:none;border-left:1px solid rgba(79,255,143,.4);border-radius:0 3px 3px 0;background:transparent;color:#d7ffe6;font-size:11px;cursor:pointer}
-.bd-remake-task [data-r="remake-mode"].hidden{display:none!important}
-.bd-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1;min-width:0}
-.bd-smart-split-msg{width:100%;box-sizing:border-box;font-size:11px;line-height:1.4;color:#f66;padding:0 2px;min-height:0}
-.bd-smart-split-msg.hidden{display:none!important}
-.bd-smart-split-msg.ok{color:#8c8}
-.bd-external-groups-msg{width:100%;box-sizing:border-box;font-size:11px;line-height:1.45;color:#9ad;padding:8px 10px;margin:0 0 4px;background:#152018;border:1px solid #2f4a38;border-radius:6px}
-.bd-external-groups-msg.hidden{display:none!important}
-.bd-wrap.bd-external-groups .bd-batch-card,.bd-wrap.bd-external-groups .bd-fl2v-shot{opacity:.48;pointer-events:none}
-.bd-wrap.bd-external-groups .bd-run-select-bar,.bd-wrap.bd-external-groups .bd-batch-run-check,.bd-wrap.bd-external-groups .bd-run-select-all-wrap{pointer-events:auto;opacity:1}
-.bd-wrap.bd-external-groups .bd-batch-card .bd-batch-run-check{pointer-events:auto;opacity:1}
+.dbzh3bd-modal-overlay{position:absolute;inset:0;z-index:200;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;border-radius:6px}
+.dbzh3bd-modal{background:#1e1e1e;border:1px solid #333;border-radius:6px;padding:12px;width:100%;max-width:460px;max-height:calc(100% - 8px);display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 28px rgba(0,0,0,.5)}
+.dbzh3bd-modal-title{color:#e0e0e0;font-size:12px;font-weight:600;line-height:1.35}
+.dbzh3bd-modal-body{color:#aaa;font-size:11px;line-height:1.5;white-space:pre-wrap}
+.dbzh3bd-modal-body.hidden{display:none}
+.dbzh3bd-modal-list{flex:1;min-height:140px;max-height:240px;overflow:auto;background:#181818;border:1px solid #333;border-radius:6px;padding:4px;display:flex;flex-direction:column;gap:2px}
+.dbzh3bd-modal-list.hidden{display:none}
+.dbzh3bd-modal-item{padding:7px 8px;border-radius:4px;cursor:pointer;color:#ccc;font-size:11px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid transparent}
+.dbzh3bd-modal-item:hover{background:#252525;color:#eee}
+.dbzh3bd-modal-item.selected{background:#2a2a2a;border-color:#4fff8f;color:#fff}
+.dbzh3bd-modal-actions{display:flex;gap:8px;justify-content:flex-end;flex-shrink:0}
+.dbzh3bd-media-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.dbzh3bd-media-head .dbzh3bd-modal-title{flex:1;min-width:0;padding-top:4px}
+.dbzh3bd-media-head-actions{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+.dbzh3bd-media-status{color:#999;font-size:11px;line-height:1.4;min-height:15px}
+.dbzh3bd-media-modal{max-width:860px}
+.dbzh3bd-media-modal .dbzh3bd-btn-primary{background:#2f9e44;border-color:#3cb054;color:#fff}
+.dbzh3bd-media-modal .dbzh3bd-btn-primary:hover{background:#38b04a;border-color:#4bc45c;color:#fff}
+.dbzh3bd-media-body{display:grid;grid-template-columns:minmax(320px,1.2fr) minmax(240px,.8fr);gap:10px;min-height:280px}
+.dbzh3bd-media-left,.dbzh3bd-media-right{display:flex;flex-direction:column;gap:8px;min-width:0}
+.dbzh3bd-media-table{width:100%;min-height:220px;max-height:320px;background:#141414;border:1px solid #333;border-radius:6px;color:#eee;box-sizing:border-box;flex:1;display:flex;flex-direction:column;overflow:hidden;outline:none}
+.dbzh3bd-media-thead{display:grid;grid-template-columns:minmax(0,1fr) 86px 128px;flex-shrink:0;border-bottom:1px solid #333;background:#1a1a1a}
+.dbzh3bd-media-th{appearance:none;background:transparent;border:none;color:#8e8e8e;font-size:11px;text-align:left;padding:8px 10px;cursor:pointer;display:flex;align-items:center;gap:5px;min-width:0;font-family:inherit;line-height:1.35}
+.dbzh3bd-media-th:hover{color:#ddd}
+.dbzh3bd-media-th.is-active{color:#d8d8d8}
+.dbzh3bd-media-sort{display:inline-block;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;opacity:0;flex-shrink:0}
+.dbzh3bd-media-th.is-active .dbzh3bd-media-sort{opacity:1;border-top:5px solid #6ea8ff;border-bottom:0}
+.dbzh3bd-media-th.is-active.is-asc .dbzh3bd-media-sort{border-top:0;border-bottom:5px solid #6ea8ff}
+.dbzh3bd-media-tbody{flex:1;overflow:auto;min-height:0}
+.dbzh3bd-media-tr{display:grid;grid-template-columns:minmax(0,1fr) 86px 128px;align-items:center;cursor:pointer;border-bottom:1px solid #262626;color:#ddd;font-size:11px;line-height:1.35}
+.dbzh3bd-media-table.dbzh3bd-media-nodims .dbzh3bd-media-thead,
+.dbzh3bd-media-table.dbzh3bd-media-nodims .dbzh3bd-media-tr{grid-template-columns:minmax(0,1fr) 128px}
+.dbzh3bd-media-tr:hover{background:#222}
+.dbzh3bd-media-tr.selected{background:#2c2c2c}
+.dbzh3bd-media-td{padding:8px 10px;min-width:0}
+.dbzh3bd-media-td-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#eee}
+.dbzh3bd-media-td-dims,.dbzh3bd-media-td-time{color:#9a9a9a;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dbzh3bd-media-empty-row{padding:18px 10px;color:#666;font-size:11px;text-align:center}
+.dbzh3bd-media-preview{flex:1;min-height:220px;background:#111;border:1px solid #333;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.dbzh3bd-media-preview img,.dbzh3bd-media-preview video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+.dbzh3bd-media-preview-empty{padding:18px;color:#666;font-size:11px;line-height:1.45;text-align:center}
+.dbzh3bd-media-meta{display:flex;flex-direction:column;gap:4px;color:#9a9a9a;font-size:10px;line-height:1.45;word-break:break-all}
+.dbzh3bd-media-view-toggle{display:inline-flex;gap:4px}
+.dbzh3bd-media-view-toggle .dbzh3bd-btn.active{border-color:#4fff8f;color:#4fff8f}
+.dbzh3bd-media-gallery{display:none;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;align-items:start;gap:8px;width:100%;height:min(48vh,320px);min-height:180px;flex:0 1 auto;overflow-y:scroll;overflow-x:hidden;padding:8px;box-sizing:border-box;background:#141414;border:1px solid #333;border-radius:6px;scrollbar-width:auto;scrollbar-color:#687783 #151515}
+.dbzh3bd-media-gallery .dbzh3bd-media-empty-row{grid-column:1/-1}
+.dbzh3bd-media-left.is-thumbs .dbzh3bd-media-table{display:none}
+.dbzh3bd-media-left.is-thumbs .dbzh3bd-media-gallery{display:grid}
+.dbzh3bd-media-card{appearance:none;position:relative;min-width:0;padding:4px;background:#161616;border:1px solid #333;border-radius:6px;color:#ddd;cursor:pointer;text-align:left;font:inherit;overflow:hidden}
+.dbzh3bd-media-card:hover,.dbzh3bd-media-card.selected{border-color:#4fff8f;background:#202820}
+.dbzh3bd-media-card img,.dbzh3bd-media-card video,.dbzh3bd-media-card .dbzh3bd-media-card-audio{display:block;width:100%;height:94px;object-fit:cover;background:#090909;border-radius:4px}
+.dbzh3bd-media-card-audio{display:flex;align-items:center;justify-content:center;color:#9a9a9a;font-size:28px}
+.dbzh3bd-media-card-has-video::after{content:"▶";position:absolute;right:8px;bottom:22px;width:18px;height:18px;border-radius:9px;background:rgba(0,0,0,.55);color:#fff;font-size:9px;line-height:18px;text-align:center;pointer-events:none}
+.dbzh3bd-media-card-name{display:block;padding:5px 2px 1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;line-height:1.35}
+.dbzh3bd-toolbar-wrap{display:flex;flex-direction:column;gap:4px;width:100%;position:relative;z-index:20}
+.dbzh3bd-toolbar{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:6px;width:100%}
+.dbzh3bd-menu{position:relative;display:inline-flex;align-items:stretch;gap:0;height:29px;box-sizing:border-box;flex:0 0 auto;padding:0;border:1px solid #4fff8f;border-radius:4px;background:#1a3a2a;overflow:visible}
+.dbzh3bd-menu.hidden{display:none!important}
+.dbzh3bd-menu>[data-a="video"],.dbzh3bd-menu>.dbzh3bd-menu-caret{margin:0!important;border:none!important;border-radius:0!important;background:transparent;box-shadow:none;height:100%;min-height:0;padding:0 12px;color:#4fff8f}
+.dbzh3bd-menu>[data-a="video"]{border-radius:3px 0 0 3px!important}
+.dbzh3bd-menu>.dbzh3bd-menu-caret{border-left:1px solid rgba(79,255,143,.45)!important;border-radius:0 3px 3px 0!important;min-width:26px;padding:0 8px}
+.dbzh3bd-menu.dbzh3bd-menu-single>[data-a="video"]{border-radius:3px!important}
+.dbzh3bd-menu>.dbzh3bd-btn:hover{background:rgba(255,255,255,.06)}
+.dbzh3bd-menu-caret.hidden{display:none!important}
+.dbzh3bd-menu-list{position:absolute;z-index:30;top:calc(100% + 4px);left:0;min-width:128px;display:flex;flex-direction:column;gap:4px;padding:4px;background:#1a1a1a;border:1px solid #333;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.dbzh3bd-menu-list.hidden{display:none!important}
+.dbzh3bd-menu-list .dbzh3bd-btn{width:100%;justify-content:flex-start;height:28px}
+.dbzh3bd-equal-host{position:relative;display:inline-flex;align-items:center;height:29px}
+.dbzh3bd-equal-host>.dbzh3bd-btn{height:29px;min-height:29px}
+.dbzh3bd-equal-pop{position:absolute;z-index:30;top:calc(100% + 4px);left:0;display:flex;align-items:center;flex-wrap:nowrap;gap:6px;width:max-content;padding:8px;background:#1a1a1a;border:1px solid #333;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.dbzh3bd-equal-pop.hidden{display:none!important}
+.dbzh3bd-equal-pop label{color:#aaa;font-size:11px;white-space:nowrap}
+.dbzh3bd-equal-pop [data-a="equal-confirm"]{white-space:nowrap;flex:0 0 auto;padding:6px 18px}
+.dbzh3bd-remake-task{display:inline-flex;align-items:stretch;gap:0;height:29px;margin:0;padding:0 0 0 8px;border:1px solid #2f5a40;border-radius:4px;background:#1a2a22;color:#ddd;font-size:11px;user-select:none;white-space:nowrap;box-sizing:border-box}
+.dbzh3bd-remake-task.hidden{display:none!important}
+.dbzh3bd-remake-task>label{display:inline-flex;align-items:center;gap:4px;margin:0;padding-right:8px;cursor:pointer}
+.dbzh3bd-remake-task input{margin:0;width:13px;height:13px;accent-color:#4fff8f}
+.dbzh3bd-remake-task [data-r="remake-mode"]{height:100%;margin:0;padding:0 6px;border:none;border-left:1px solid rgba(79,255,143,.4);border-radius:0 3px 3px 0;background:transparent;color:#d7ffe6;font-size:11px;cursor:pointer}
+.dbzh3bd-remake-task [data-r="remake-mode"].hidden{display:none!important}
+.dbzh3bd-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1;min-width:0}
+.dbzh3bd-smart-split-msg{width:100%;box-sizing:border-box;font-size:11px;line-height:1.4;color:#f66;padding:0 2px;min-height:0}
+.dbzh3bd-smart-split-msg.hidden{display:none!important}
+.dbzh3bd-smart-split-msg.ok{color:#8c8}
+.dbzh3bd-external-groups-msg{width:100%;box-sizing:border-box;font-size:11px;line-height:1.45;color:#9ad;padding:8px 10px;margin:0 0 4px;background:#152018;border:1px solid #2f4a38;border-radius:6px}
+.dbzh3bd-external-groups-msg.hidden{display:none!important}
+.dbzh3bd-wrap.dbzh3bd-external-groups .dbzh3bd-batch-card,.dbzh3bd-wrap.dbzh3bd-external-groups .dbzh3bd-fl2v-shot{opacity:.48;pointer-events:none}
+.dbzh3bd-wrap.dbzh3bd-external-groups .dbzh3bd-run-select-bar,.dbzh3bd-wrap.dbzh3bd-external-groups .dbzh3bd-batch-run-check,.dbzh3bd-wrap.dbzh3bd-external-groups .dbzh3bd-run-select-all-wrap{pointer-events:auto;opacity:1}
+.dbzh3bd-wrap.dbzh3bd-external-groups .dbzh3bd-batch-card .dbzh3bd-batch-run-check{pointer-events:auto;opacity:1}
 /* External mode: duration/delete stay non-interactive; allow media preview playback. */
-.bd-wrap.bd-external-groups .bd-batch-del,.bd-wrap.bd-external-groups .bd-batch-fc input{pointer-events:none!important;opacity:.55}
-.bd-wrap.bd-external-groups .bd-r2v-play,.bd-wrap.bd-external-groups .bd-batch-video video,.bd-wrap.bd-external-groups .bd-batch-audio audio,.bd-wrap.bd-external-groups .bd-r2v-thumb{pointer-events:auto;opacity:1}
-.bd-stage{width:100%;box-sizing:border-box;background:#0c0c0c;border:1px solid #222;border-bottom:none;border-radius:6px 6px 0 0;overflow:hidden;position:relative;min-height:120px;max-height:280px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}
-.bd-stage.hidden{display:none!important}
-.bd-stage-video,.bd-stage-img{width:100%;height:100%;max-height:280px;object-fit:contain;background:#000;display:block}
-.bd-stage-img.hidden,.bd-stage-video.hidden{display:none!important}
-.bd-stage-empty{color:#555;font-size:11px;pointer-events:none}
-.bd-stage-badge{position:absolute;left:8px;bottom:8px;padding:2px 7px;border-radius:3px;background:rgba(0,0,0,.65);color:#ccc;font-size:10px;line-height:1.4;cursor:pointer;user-select:none}
-.bd-stage-badge:hover{color:#fff;background:rgba(0,0,0,.8)}
-.bd-frame-jump{display:inline-flex;align-items:center;gap:4px;color:#ddd;font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.bd-frame-jump .bd-frame-input{width:64px;background:#181818;border:1px solid #444;border-radius:4px;color:#eee;padding:4px 4px;font-size:11px;text-align:center;-moz-appearance:textfield}
-.bd-frame-jump .bd-frame-input:focus{border-color:#4fff8f;outline:none}
-.bd-frame-jump .bd-frame-input::-webkit-outer-spin-button,.bd-frame-jump .bd-frame-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.bd-frame-jump .bd-frame-total{color:#888;min-width:2.5em}
-.bd-controls{width:100%;box-sizing:border-box;background:#151515;border:1px solid #222;border-radius:0 0 6px 6px;padding:8px 10px;margin-top:0;flex-shrink:0}
-.bd-stage.hidden+.bd-controls{border-radius:6px;border-color:#333;background:#1e1e1e}
-.bd-viewport{width:100%;max-width:100%;min-width:0;overflow-x:hidden;overflow-y:hidden;border-radius:6px;border:1px solid #111;background:#2a2a2a;box-sizing:border-box;flex-shrink:0}
-.bd-viewport.bd-zoomed{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#555 #1a1a1a}
-.bd-viewport.bd-zoomed::-webkit-scrollbar{height:10px}
-.bd-viewport.bd-zoomed::-webkit-scrollbar-track{background:#1a1a1a;border-radius:5px}
-.bd-viewport.bd-zoomed::-webkit-scrollbar-thumb{background:#555;border-radius:5px}
-.bd-viewport.bd-zoomed::-webkit-scrollbar-thumb:hover{background:#777}
+.dbzh3bd-wrap.dbzh3bd-external-groups .dbzh3bd-batch-del,.dbzh3bd-wrap.dbzh3bd-external-groups .dbzh3bd-batch-fc input{pointer-events:none!important;opacity:.55}
+.dbzh3bd-wrap.dbzh3bd-external-groups .dbzh3bd-r2v-play,.dbzh3bd-wrap.dbzh3bd-external-groups .dbzh3bd-batch-video video,.dbzh3bd-wrap.dbzh3bd-external-groups .dbzh3bd-batch-audio audio,.dbzh3bd-wrap.dbzh3bd-external-groups .dbzh3bd-r2v-thumb{pointer-events:auto;opacity:1}
+.dbzh3bd-stage{width:100%;box-sizing:border-box;background:#0c0c0c;border:1px solid #222;border-bottom:none;border-radius:6px 6px 0 0;overflow:hidden;position:relative;min-height:120px;max-height:280px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}
+.dbzh3bd-stage.hidden{display:none!important}
+.dbzh3bd-stage-video,.dbzh3bd-stage-img{width:100%;height:100%;max-height:280px;object-fit:contain;background:#000;display:block}
+.dbzh3bd-stage-img.hidden,.dbzh3bd-stage-video.hidden{display:none!important}
+.dbzh3bd-stage-empty{color:#555;font-size:11px;pointer-events:none}
+.dbzh3bd-stage-badge{position:absolute;left:8px;bottom:8px;padding:2px 7px;border-radius:3px;background:rgba(0,0,0,.65);color:#ccc;font-size:10px;line-height:1.4;cursor:pointer;user-select:none}
+.dbzh3bd-stage-badge:hover{color:#fff;background:rgba(0,0,0,.8)}
+.dbzh3bd-frame-jump{display:inline-flex;align-items:center;gap:4px;color:#ddd;font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dbzh3bd-frame-jump .dbzh3bd-frame-input{width:64px;background:#181818;border:1px solid #444;border-radius:4px;color:#eee;padding:4px 4px;font-size:11px;text-align:center;-moz-appearance:textfield}
+.dbzh3bd-frame-jump .dbzh3bd-frame-input:focus{border-color:#4fff8f;outline:none}
+.dbzh3bd-frame-jump .dbzh3bd-frame-input::-webkit-outer-spin-button,.dbzh3bd-frame-jump .dbzh3bd-frame-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.dbzh3bd-frame-jump .dbzh3bd-frame-total{color:#888;min-width:2.5em}
+.dbzh3bd-controls{width:100%;box-sizing:border-box;background:#151515;border:1px solid #222;border-radius:0 0 6px 6px;padding:8px 10px;margin-top:0;flex-shrink:0}
+.dbzh3bd-stage.hidden+.dbzh3bd-controls{border-radius:6px;border-color:#333;background:#1e1e1e}
+.dbzh3bd-viewport{width:100%;max-width:100%;min-width:0;overflow-x:hidden;overflow-y:hidden;border-radius:6px;border:1px solid #111;background:#2a2a2a;box-sizing:border-box;flex-shrink:0}
+.dbzh3bd-viewport.dbzh3bd-zoomed{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#555 #1a1a1a}
+.dbzh3bd-viewport.dbzh3bd-zoomed::-webkit-scrollbar{height:10px}
+.dbzh3bd-viewport.dbzh3bd-zoomed::-webkit-scrollbar-track{background:#1a1a1a;border-radius:5px}
+.dbzh3bd-viewport.dbzh3bd-zoomed::-webkit-scrollbar-thumb{background:#555;border-radius:5px}
+.dbzh3bd-viewport.dbzh3bd-zoomed::-webkit-scrollbar-thumb:hover{background:#777}
 /* object-fit:fill + mismatched CSS/bitmap aspect stretches thumbs (esp. under graph zoom). */
-.bd-canvas{display:block;width:100%;min-width:100%;height:auto;cursor:pointer;box-sizing:border-box;flex-shrink:0;object-fit:fill}
-.bd-canvas.bd-grab{cursor:grab}
-.bd-canvas.bd-grabbing{cursor:grabbing}
-.bd-output{width:100%;box-sizing:border-box;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;background:#1e1e1e;border:1px solid #333;border-radius:6px}
-.bd-out-audio-wrap,.bd-out-source-wrap,.bd-out-preface-wrap,.bd-out-remake-wrap{display:inline-flex;align-items:center;gap:6px}
-.bd-out-source-wrap.hidden,.bd-out-preface-wrap.hidden,.bd-out-remake-wrap.hidden,.bd-remake-extra.hidden{display:none!important}
-.bd-remake-extra{display:inline-flex;align-items:center;gap:6px}
-.bd-output .bd-out-remake-wrap label,.bd-remake-extra label{display:inline-flex;align-items:center;gap:4px;margin:0;cursor:pointer;line-height:1}
-.bd-output .bd-out-remake-wrap input[type=checkbox],.bd-remake-extra input[type=checkbox]{margin:0;width:13px;height:13px;flex:0 0 auto;accent-color:#4fff8f}
-.bd-output .bd-out-source-wrap label,.bd-output .bd-out-preface-wrap label{display:inline-flex;align-items:center;gap:4px;margin:0;cursor:pointer;line-height:1}
-.bd-output .bd-out-source-wrap input[type=checkbox],.bd-output .bd-out-preface-wrap input[type=checkbox]{margin:0;width:13px;height:13px;flex:0 0 auto;align-self:center;accent-color:#4fff8f}
-.bd-output .bd-out-source-wrap label span,.bd-output .bd-out-preface-wrap label span{line-height:1.2;display:inline-block}
-.bd-split{display:block;width:100%;box-sizing:border-box;min-width:0}
-.bd-video-group-bar{margin:0 0 8px}
-.bd-r2v-common-hint{margin:0 0 8px;font-size:11px;line-height:1.4;color:#9ab;opacity:.95}
-.bd-panel.bd-r2v-common-panel{border:1px solid #3a4a5a;background:linear-gradient(180deg,#1a222c 0%,#151a20 100%)}
-.bd-r2v-common-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
-.bd-r2v-common-titles{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
-.bd-r2v-common-titles b{margin:0}
-.bd-r2v-common-status{display:none;font-size:11px;color:#8a9}
-.bd-r2v-common-status.on{color:#8fdfb0}
-.bd-r2v-common-actions{display:none;align-items:center;gap:8px;flex:0 0 auto}
-.bd-batch-common-slot{margin-left:auto;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 1 auto;min-width:0}
-.bd-batch-common-slot.hidden{display:none!important}
-.bd-batch-common-slot .bd-r2v-common-status{display:inline;white-space:nowrap}
-.bd-batch-common-slot .bd-r2v-common-actions{display:flex}
-.bd-batch>[data-r="global-panel"]{flex:0 1 auto;min-height:0;max-height:42%;overflow:auto;margin:0 0 8px}
-.bd-btn.bd-r2v-common-toggle,.bd-btn.bd-r2v-common-fold{display:inline-block;flex:0 0 auto;padding:5px 10px;font-size:12px;border-radius:6px;border:1px solid #4a6a8a;background:#243040;color:#d8e6f5;cursor:pointer}
-.bd-btn.bd-r2v-common-fold{border-color:#3a4a5a;background:#1c2430}
-.bd-btn.bd-r2v-common-toggle:hover,.bd-btn.bd-r2v-common-fold:hover{border-color:#6a9aca;background:#2c3c50}
-.bd-btn.bd-r2v-common-toggle.on{border-color:#7a3a3a;background:#301a1a;color:#f0c0c0}
-.bd-btn.bd-r2v-common-toggle.on:hover{border-color:#a05050;background:#3a2020}
-.bd-panel.bd-r2v-common-panel.bd-r2v-common-collapsed{padding-bottom:10px}
-.bd-panel.bd-r2v-common-panel.bd-r2v-common-collapsed .bd-r2v-common-body{display:none!important}
-.bd-panel.bd-r2v-common-panel .bd-r2v-common-body{min-width:0}
-.bd-panel.bd-t2v-common-panel .bd-prompt-layout{grid-template-columns:1fr}
-.bd-panel.bd-t2v-common-panel .bd-refs-col{display:none!important}
-.bd-panel.bd-t2v-common-panel .bd-prompt-col .bd-prompt{min-height:88px}
-.bd-mixed-stack{display:flex;flex-direction:column;gap:8px}
-.bd-mixed-stack.hidden{display:none!important}
-.bd-mixed-sec{border:1px solid #2c3a48;border-radius:8px;background:#141b22;padding:8px 10px}
-.bd-mixed-sec-head{display:flex;align-items:center;gap:8px;min-width:0}
-.bd-mixed-sec-tag{flex:0 0 auto;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#1e3a32;color:#b7ebc9}
-.bd-mixed-sec-tag.r2v{background:#1e2e44;color:#c5d8f0}
-.bd-mixed-sec-note{flex:1;min-width:0;font-size:11px;line-height:1.35;color:#8ea0b0}
-.bd-mixed-sec-body{margin-top:8px}
-.bd-mixed-sec.off .bd-mixed-sec-body{display:none}
-.bd-mixed-sec .bd-prompt{min-height:72px}
-.bd-btn.bd-mixed-sec-toggle{padding:3px 10px;font-size:11px;border-radius:999px}
-.bd-panel.bd-mixed-unified .bd-mixed-sec[data-r="mixed-r2v-sec"]{border-bottom:none;border-radius:8px 8px 0 0;padding-bottom:4px}
-.bd-panel.bd-mixed-unified:not(.bd-mixed-r2v-off) [data-r="global-prompt-layout"]{margin-top:0;border:1px solid #2c3a48;border-top:none;border-radius:0 0 8px 8px;padding:4px 10px 10px;background:#141b22}
-.bd-panel.bd-mixed-unified.bd-mixed-r2v-off .bd-mixed-sec[data-r="mixed-r2v-sec"]{border-bottom:1px solid #2c3a48;border-radius:8px;padding-bottom:8px}
-.bd-panel.bd-mixed-unified.bd-mixed-r2v-off [data-r="global-prompt-layout"]{display:none!important}
-.bd-panel.bd-r2v-common-panel .bd-refs-col{height:auto;min-height:0}
-.bd-panel.bd-r2v-common-panel .bd-rv2v-layout .bd-ref{min-height:72px}
-.bd-panel.bd-r2v-common-panel .bd-rv2v-layout .bd-ref-audio{min-height:44px}
-.bd-panel.bd-r2v-common-panel .bd-rv2v-layout .bd-ref-video{min-height:0}
-.bd-player{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%}
-.bd-btn{background:#222;color:#e0e0e0;border:1px solid #111;border-radius:4px;padding:6px 12px;font-size:11px;line-height:1.35;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center}
-.bd-actions>.bd-btn{height:29px;min-height:29px}
-.bd-btn:hover{background:#333;border-color:#555}
-.bd-btn-danger:hover{background:#4a1515;border-color:#c44;color:#faa}
-.bd-split-edit-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;box-sizing:border-box;padding:6px 10px;margin:0 0 4px;background:#241818;border:1px solid #633;border-radius:6px}
-.bd-split-edit-bar.hidden{display:none!important}
-.bd-split-edit-bar .bd-split-edit-hint{flex:1;min-width:140px;font-size:11px;line-height:1.35;color:#f88}
-.bd-btn-del-split{background:#3a2020;border-color:#e66;color:#f88}
-.bd-btn-del-split:hover{background:#4a1515;border-color:#f88;color:#fcc}
-.bd-btn-sm{padding:3px 8px;font-size:10px}
-.bd-btn-run-select.active{background:#1a3a2a;color:#4fff8f;border-color:#4fff8f}
-.bd-output .bd-btn-live-preview{margin-left:auto;background:#222;border-color:#333;color:#aaa;white-space:nowrap;height:29px;min-height:29px;padding:4px 12px}
-.bd-output .bd-btn-live-preview:hover{background:#2a2a2a;border-color:#555;color:#ddd}
-.bd-output .bd-btn-live-preview.active{background:#1a3a2a;color:#4fff8f;border-color:#4fff8f;box-shadow:0 0 0 1px rgba(79,255,143,.35)}
-.bd-live-sample{width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:linear-gradient(165deg,#1a1a1a 0%,#121212 100%);border:1px solid #333;border-radius:10px;flex-shrink:0}
-.bd-live-sample.hidden{display:none!important}
-.bd-live-sample.receiving{border-color:#4fff8f;box-shadow:0 0 0 1px rgba(79,255,143,.35)}
-.bd-live-sample-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.bd-live-sample-head b{color:#f0f0f0;font-size:12px;font-weight:650;letter-spacing:.02em}
-.bd-live-sample-head .bd-meta{color:#888;font-size:11px}
-.bd-live-sample-body{position:relative;width:100%;min-height:220px;max-height:360px;flex:1 1 auto;background:#0a0a0a;border:1px solid #262626;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.bd-live-sample-body img{width:100%;height:100%;max-width:100%;max-height:360px;object-fit:contain;display:block}
-.bd-live-sample-body img.hidden{display:none!important}
-.bd-live-sample-empty{color:#666;font-size:12px;text-align:center;padding:16px;line-height:1.45}
-.bd-live-sample-empty.hidden{display:none!important}
-.bd-live-sample-badge{position:absolute;left:10px;bottom:10px;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.75);color:#cfcfcf;font-size:11px;pointer-events:none}
-.bd-live-sample-badge.hidden{display:none!important}
-.bd-main>.bd-live-sample{margin:0 0 4px}
-.bd-run-select-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:10px;color:#aaa}
-.bd-run-select-all-wrap{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#aaa;cursor:pointer;user-select:none;margin-left:2px}
-.bd-run-select-all-wrap.hidden{display:none!important}
-.bd-run-select-all-wrap input{width:14px;height:14px;margin:0;cursor:pointer;accent-color:#4fff8f}
-.bd-run-select-bar.hidden{display:none!important}
-.bd-batch-run-check{margin-right:6px;width:14px;height:14px;cursor:pointer;accent-color:#4fff8f;flex-shrink:0}
-.bd-btn-primary{background:#1a3a2a;border-color:#4fff8f;color:#4fff8f}
-.bd-mode{display:flex;border:1px solid #333;border-radius:4px;overflow:hidden}
-.bd-mode button{border:none;background:#222;color:#aaa;padding:6px 12px;font-size:11px;cursor:pointer}
-.bd-mode button.active{background:#333;color:#fff}
-.bd-right{display:flex;align-items:center;align-self:flex-start;gap:8px;flex-wrap:wrap;flex-shrink:0;min-height:29px}
-.bd-right>.bd-btn,.bd-right .bd-tl-zoom>.bd-btn{height:29px;min-height:29px;box-sizing:border-box}
-.bd-tl-zoom{display:inline-flex;align-items:center;gap:6px;flex-shrink:0}
-.bd-tl-zoom.hidden{display:none!important}
-.bd-btn.bd-btn-zoom.active{background:#1a3a2a;color:#4fff8f;border-color:#4fff8f;box-shadow:0 0 0 1px rgba(79,255,143,.35)}
-.bd-tl-zoom-slider{width:128px;height:18px;margin:0;accent-color:#4fff8f;cursor:pointer;flex-shrink:0;touch-action:none}
-.bd-bounds,.bd-timecode{color:#aaa;font-size:11px}
-.bd-timecode{color:#fff;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bd-player .bd-timecode{min-width:88px;font-size:11px;color:#ddd}
-.bd-icon-btn{background:#2a2a2a;border:1px solid #444;color:#eee;cursor:pointer;padding:6px 10px;border-radius:4px}
-.bd-icon-btn.active{background:#1a3a2a;color:#4fff8f;border-color:#4fff8f;box-shadow:0 0 0 1px rgba(79,255,143,.35)}
-.bd-seek{flex:1;min-width:120px;height:6px}
-.bd-panel{width:100%;box-sizing:border-box;background:#222;border:1px solid #111;border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:6px}
-.bd-panel.bd-rv2v-panel,.bd-panel.bd-v2v-panel{background:linear-gradient(165deg,#1c1c1c 0%,#141414 52%,#111 100%);border:1px solid #2c2c2c;border-radius:12px;padding:12px 14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.035);gap:10px}
-.bd-panel.bd-rv2v-panel>b,.bd-panel.bd-v2v-panel>b,.bd-seg-head>b{color:#f0f0f0;font-size:13px;font-weight:650;letter-spacing:.02em}
-.bd-seg-head{display:flex;align-items:center;justify-content:flex-start;gap:10px;flex-wrap:wrap;min-width:0}
-.bd-seg-head>b{flex-shrink:0;margin:0}
-.bd-seg-refsize{display:inline-flex;align-items:center;gap:6px;color:#c8c8c8;font-size:11px;white-space:nowrap;margin-left:auto;flex-shrink:0}
-.bd-seg-refsize select{max-width:132px}
-.bd-seg-continuity{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#9ab;cursor:pointer;user-select:none;flex-shrink:0}
-.bd-seg-continuity input{width:14px;height:14px;margin:0;cursor:pointer;accent-color:#6ab0ff}
-.bd-seg-head .bd-meta,.bd-panel.bd-v2v-panel .bd-seg-head .bd-meta,.bd-panel.bd-rv2v-panel .bd-seg-head .bd-meta{color:#8a8a8a;font-size:11px;line-height:1.45;padding:0;min-width:0}
-.bd-prompt-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,38%);gap:8px;align-items:stretch}
-.bd-prompt-layout>.bd-prompt-col{order:1}
-.bd-prompt-layout>.bd-refs-col{order:2}
-.bd-prompt-layout.bd-rv2v-layout{grid-template-columns:minmax(240px,.85fr) minmax(0,1.4fr);gap:12px}
-.bd-prompt-layout.bd-rv2v-layout>.bd-refs-col{order:1}
-.bd-prompt-layout.bd-rv2v-layout>.bd-prompt-col{order:2}
+.dbzh3bd-canvas{display:block;width:100%;min-width:100%;height:auto;cursor:pointer;box-sizing:border-box;flex-shrink:0;object-fit:fill}
+.dbzh3bd-canvas.dbzh3bd-grab{cursor:grab}
+.dbzh3bd-canvas.dbzh3bd-grabbing{cursor:grabbing}
+.dbzh3bd-output{width:100%;box-sizing:border-box;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;background:#1e1e1e;border:1px solid #333;border-radius:6px}
+.dbzh3bd-out-audio-wrap,.dbzh3bd-out-source-wrap,.dbzh3bd-out-preface-wrap,.dbzh3bd-out-remake-wrap{display:inline-flex;align-items:center;gap:6px}
+.dbzh3bd-out-source-wrap.hidden,.dbzh3bd-out-preface-wrap.hidden,.dbzh3bd-out-remake-wrap.hidden,.dbzh3bd-remake-extra.hidden{display:none!important}
+.dbzh3bd-remake-extra{display:inline-flex;align-items:center;gap:6px}
+.dbzh3bd-output .dbzh3bd-out-remake-wrap label,.dbzh3bd-remake-extra label{display:inline-flex;align-items:center;gap:4px;margin:0;cursor:pointer;line-height:1}
+.dbzh3bd-output .dbzh3bd-out-remake-wrap input[type=checkbox],.dbzh3bd-remake-extra input[type=checkbox]{margin:0;width:13px;height:13px;flex:0 0 auto;accent-color:#4fff8f}
+.dbzh3bd-output .dbzh3bd-out-source-wrap label,.dbzh3bd-output .dbzh3bd-out-preface-wrap label{display:inline-flex;align-items:center;gap:4px;margin:0;cursor:pointer;line-height:1}
+.dbzh3bd-output .dbzh3bd-out-source-wrap input[type=checkbox],.dbzh3bd-output .dbzh3bd-out-preface-wrap input[type=checkbox]{margin:0;width:13px;height:13px;flex:0 0 auto;align-self:center;accent-color:#4fff8f}
+.dbzh3bd-output .dbzh3bd-out-source-wrap label span,.dbzh3bd-output .dbzh3bd-out-preface-wrap label span{line-height:1.2;display:inline-block}
+.dbzh3bd-split{display:block;width:100%;box-sizing:border-box;min-width:0}
+.dbzh3bd-video-group-bar{margin:0 0 8px}
+.dbzh3bd-r2v-common-hint{margin:0 0 8px;font-size:11px;line-height:1.4;color:#9ab;opacity:.95}
+.dbzh3bd-panel.dbzh3bd-r2v-common-panel{border:1px solid #3a4a5a;background:linear-gradient(180deg,#1a222c 0%,#151a20 100%)}
+.dbzh3bd-r2v-common-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+.dbzh3bd-r2v-common-titles{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.dbzh3bd-r2v-common-titles b{margin:0}
+.dbzh3bd-r2v-common-status{display:none;font-size:11px;color:#8a9}
+.dbzh3bd-r2v-common-status.on{color:#8fdfb0}
+.dbzh3bd-r2v-common-actions{display:none;align-items:center;gap:8px;flex:0 0 auto}
+.dbzh3bd-batch-common-slot{margin-left:auto;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 1 auto;min-width:0}
+.dbzh3bd-batch-common-slot.hidden{display:none!important}
+.dbzh3bd-batch-common-slot .dbzh3bd-r2v-common-status{display:inline;white-space:nowrap}
+.dbzh3bd-batch-common-slot .dbzh3bd-r2v-common-actions{display:flex}
+.dbzh3bd-batch>[data-r="global-panel"]{flex:0 1 auto;min-height:0;max-height:42%;overflow:auto;margin:0 0 8px}
+.dbzh3bd-btn.dbzh3bd-r2v-common-toggle,.dbzh3bd-btn.dbzh3bd-r2v-common-fold{display:inline-block;flex:0 0 auto;padding:5px 10px;font-size:12px;border-radius:6px;border:1px solid #4a6a8a;background:#243040;color:#d8e6f5;cursor:pointer}
+.dbzh3bd-btn.dbzh3bd-r2v-common-fold{border-color:#3a4a5a;background:#1c2430}
+.dbzh3bd-btn.dbzh3bd-r2v-common-toggle:hover,.dbzh3bd-btn.dbzh3bd-r2v-common-fold:hover{border-color:#6a9aca;background:#2c3c50}
+.dbzh3bd-btn.dbzh3bd-r2v-common-toggle.on{border-color:#7a3a3a;background:#301a1a;color:#f0c0c0}
+.dbzh3bd-btn.dbzh3bd-r2v-common-toggle.on:hover{border-color:#a05050;background:#3a2020}
+.dbzh3bd-panel.dbzh3bd-r2v-common-panel.dbzh3bd-r2v-common-collapsed{padding-bottom:10px}
+.dbzh3bd-panel.dbzh3bd-r2v-common-panel.dbzh3bd-r2v-common-collapsed .dbzh3bd-r2v-common-body{display:none!important}
+.dbzh3bd-panel.dbzh3bd-r2v-common-panel .dbzh3bd-r2v-common-body{min-width:0}
+.dbzh3bd-panel.dbzh3bd-t2v-common-panel .dbzh3bd-prompt-layout{grid-template-columns:1fr}
+.dbzh3bd-panel.dbzh3bd-t2v-common-panel .dbzh3bd-refs-col{display:none!important}
+.dbzh3bd-panel.dbzh3bd-t2v-common-panel .dbzh3bd-prompt-col .dbzh3bd-prompt{min-height:88px}
+.dbzh3bd-mixed-stack{display:flex;flex-direction:column;gap:8px}
+.dbzh3bd-mixed-stack.hidden{display:none!important}
+.dbzh3bd-mixed-sec{border:1px solid #2c3a48;border-radius:8px;background:#141b22;padding:8px 10px}
+.dbzh3bd-mixed-sec-head{display:flex;align-items:center;gap:8px;min-width:0}
+.dbzh3bd-mixed-sec-tag{flex:0 0 auto;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#1e3a32;color:#b7ebc9}
+.dbzh3bd-mixed-sec-tag.r2v{background:#1e2e44;color:#c5d8f0}
+.dbzh3bd-mixed-sec-note{flex:1;min-width:0;font-size:11px;line-height:1.35;color:#8ea0b0}
+.dbzh3bd-mixed-sec-body{margin-top:8px}
+.dbzh3bd-mixed-sec.off .dbzh3bd-mixed-sec-body{display:none}
+.dbzh3bd-mixed-sec .dbzh3bd-prompt{min-height:72px}
+.dbzh3bd-btn.dbzh3bd-mixed-sec-toggle{padding:3px 10px;font-size:11px;border-radius:999px}
+.dbzh3bd-panel.dbzh3bd-mixed-unified .dbzh3bd-mixed-sec[data-r="mixed-r2v-sec"]{border-bottom:none;border-radius:8px 8px 0 0;padding-bottom:4px}
+.dbzh3bd-panel.dbzh3bd-mixed-unified:not(.dbzh3bd-mixed-r2v-off) [data-r="global-prompt-layout"]{margin-top:0;border:1px solid #2c3a48;border-top:none;border-radius:0 0 8px 8px;padding:4px 10px 10px;background:#141b22}
+.dbzh3bd-panel.dbzh3bd-mixed-unified.dbzh3bd-mixed-r2v-off .dbzh3bd-mixed-sec[data-r="mixed-r2v-sec"]{border-bottom:1px solid #2c3a48;border-radius:8px;padding-bottom:8px}
+.dbzh3bd-panel.dbzh3bd-mixed-unified.dbzh3bd-mixed-r2v-off [data-r="global-prompt-layout"]{display:none!important}
+.dbzh3bd-panel.dbzh3bd-r2v-common-panel .dbzh3bd-refs-col{height:auto;min-height:0}
+.dbzh3bd-panel.dbzh3bd-r2v-common-panel .dbzh3bd-rv2v-layout .dbzh3bd-ref{min-height:72px}
+.dbzh3bd-panel.dbzh3bd-r2v-common-panel .dbzh3bd-rv2v-layout .dbzh3bd-ref-audio{min-height:44px}
+.dbzh3bd-panel.dbzh3bd-r2v-common-panel .dbzh3bd-rv2v-layout .dbzh3bd-ref-video{min-height:0}
+.dbzh3bd-player{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%}
+.dbzh3bd-btn{background:#222;color:#e0e0e0;border:1px solid #111;border-radius:4px;padding:6px 12px;font-size:11px;line-height:1.35;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center}
+.dbzh3bd-actions>.dbzh3bd-btn{height:29px;min-height:29px}
+.dbzh3bd-btn:hover{background:#333;border-color:#555}
+.dbzh3bd-btn-danger:hover{background:#4a1515;border-color:#c44;color:#faa}
+.dbzh3bd-split-edit-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;box-sizing:border-box;padding:6px 10px;margin:0 0 4px;background:#241818;border:1px solid #633;border-radius:6px}
+.dbzh3bd-split-edit-bar.hidden{display:none!important}
+.dbzh3bd-split-edit-bar .dbzh3bd-split-edit-hint{flex:1;min-width:140px;font-size:11px;line-height:1.35;color:#f88}
+.dbzh3bd-btn-del-split{background:#3a2020;border-color:#e66;color:#f88}
+.dbzh3bd-btn-del-split:hover{background:#4a1515;border-color:#f88;color:#fcc}
+.dbzh3bd-btn-sm{padding:3px 8px;font-size:10px}
+.dbzh3bd-btn-run-select.active{background:#1a3a2a;color:#4fff8f;border-color:#4fff8f}
+.dbzh3bd-output .dbzh3bd-btn-live-preview{margin-left:auto;background:#222;border-color:#333;color:#aaa;white-space:nowrap;height:29px;min-height:29px;padding:4px 12px}
+.dbzh3bd-output .dbzh3bd-btn-live-preview:hover{background:#2a2a2a;border-color:#555;color:#ddd}
+.dbzh3bd-output .dbzh3bd-btn-live-preview.active{background:#1a3a2a;color:#4fff8f;border-color:#4fff8f;box-shadow:0 0 0 1px rgba(79,255,143,.35)}
+.dbzh3bd-live-sample{width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:linear-gradient(165deg,#1a1a1a 0%,#121212 100%);border:1px solid #333;border-radius:10px;flex-shrink:0}
+.dbzh3bd-live-sample.hidden{display:none!important}
+.dbzh3bd-live-sample.receiving{border-color:#4fff8f;box-shadow:0 0 0 1px rgba(79,255,143,.35)}
+.dbzh3bd-live-sample-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dbzh3bd-live-sample-head b{color:#f0f0f0;font-size:12px;font-weight:650;letter-spacing:.02em}
+.dbzh3bd-live-sample-head .dbzh3bd-meta{color:#888;font-size:11px}
+.dbzh3bd-live-sample-body{position:relative;width:100%;min-height:220px;max-height:360px;flex:1 1 auto;background:#0a0a0a;border:1px solid #262626;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.dbzh3bd-live-sample-body img{width:100%;height:100%;max-width:100%;max-height:360px;object-fit:contain;display:block}
+.dbzh3bd-live-sample-body img.hidden{display:none!important}
+.dbzh3bd-live-sample-empty{color:#666;font-size:12px;text-align:center;padding:16px;line-height:1.45}
+.dbzh3bd-live-sample-empty.hidden{display:none!important}
+.dbzh3bd-live-sample-badge{position:absolute;left:10px;bottom:10px;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.75);color:#cfcfcf;font-size:11px;pointer-events:none}
+.dbzh3bd-live-sample-badge.hidden{display:none!important}
+.dbzh3bd-main>.dbzh3bd-live-sample{margin:0 0 4px}
+.dbzh3bd-run-select-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:10px;color:#aaa}
+.dbzh3bd-run-select-all-wrap{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#aaa;cursor:pointer;user-select:none;margin-left:2px}
+.dbzh3bd-run-select-all-wrap.hidden{display:none!important}
+.dbzh3bd-run-select-all-wrap input{width:14px;height:14px;margin:0;cursor:pointer;accent-color:#4fff8f}
+.dbzh3bd-run-select-bar.hidden{display:none!important}
+.dbzh3bd-batch-run-check{margin-right:6px;width:14px;height:14px;cursor:pointer;accent-color:#4fff8f;flex-shrink:0}
+.dbzh3bd-btn-primary{background:#1a3a2a;border-color:#4fff8f;color:#4fff8f}
+.dbzh3bd-mode{display:flex;border:1px solid #333;border-radius:4px;overflow:hidden}
+.dbzh3bd-mode button{border:none;background:#222;color:#aaa;padding:6px 12px;font-size:11px;cursor:pointer}
+.dbzh3bd-mode button.active{background:#333;color:#fff}
+.dbzh3bd-right{display:flex;align-items:center;align-self:flex-start;gap:8px;flex-wrap:wrap;flex-shrink:0;min-height:29px}
+.dbzh3bd-right>.dbzh3bd-btn,.dbzh3bd-right .dbzh3bd-tl-zoom>.dbzh3bd-btn{height:29px;min-height:29px;box-sizing:border-box}
+.dbzh3bd-tl-zoom{display:inline-flex;align-items:center;gap:6px;flex-shrink:0}
+.dbzh3bd-tl-zoom.hidden{display:none!important}
+.dbzh3bd-btn.dbzh3bd-btn-zoom.active{background:#1a3a2a;color:#4fff8f;border-color:#4fff8f;box-shadow:0 0 0 1px rgba(79,255,143,.35)}
+.dbzh3bd-tl-zoom-slider{width:128px;height:18px;margin:0;accent-color:#4fff8f;cursor:pointer;flex-shrink:0;touch-action:none}
+.dbzh3bd-bounds,.dbzh3bd-timecode{color:#aaa;font-size:11px}
+.dbzh3bd-timecode{color:#fff;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dbzh3bd-player .dbzh3bd-timecode{min-width:88px;font-size:11px;color:#ddd}
+.dbzh3bd-icon-btn{background:#2a2a2a;border:1px solid #444;color:#eee;cursor:pointer;padding:6px 10px;border-radius:4px}
+.dbzh3bd-icon-btn.active{background:#1a3a2a;color:#4fff8f;border-color:#4fff8f;box-shadow:0 0 0 1px rgba(79,255,143,.35)}
+.dbzh3bd-seek{flex:1;min-width:120px;height:6px}
+.dbzh3bd-panel{width:100%;box-sizing:border-box;background:#222;border:1px solid #111;border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.dbzh3bd-panel.dbzh3bd-rv2v-panel,.dbzh3bd-panel.dbzh3bd-v2v-panel{background:linear-gradient(165deg,#1c1c1c 0%,#141414 52%,#111 100%);border:1px solid #2c2c2c;border-radius:12px;padding:12px 14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.035);gap:10px}
+.dbzh3bd-panel.dbzh3bd-rv2v-panel>b,.dbzh3bd-panel.dbzh3bd-v2v-panel>b,.dbzh3bd-seg-head>b{color:#f0f0f0;font-size:13px;font-weight:650;letter-spacing:.02em}
+.dbzh3bd-seg-head{display:flex;align-items:center;justify-content:flex-start;gap:10px;flex-wrap:wrap;min-width:0}
+.dbzh3bd-seg-head>b{flex-shrink:0;margin:0}
+.dbzh3bd-seg-refsize{display:inline-flex;align-items:center;gap:6px;color:#c8c8c8;font-size:11px;white-space:nowrap;margin-left:auto;flex-shrink:0}
+.dbzh3bd-seg-refsize select{max-width:132px}
+.dbzh3bd-seg-continuity{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#9ab;cursor:pointer;user-select:none;flex-shrink:0}
+.dbzh3bd-seg-continuity input{width:14px;height:14px;margin:0;cursor:pointer;accent-color:#6ab0ff}
+.dbzh3bd-seg-head .dbzh3bd-meta,.dbzh3bd-panel.dbzh3bd-v2v-panel .dbzh3bd-seg-head .dbzh3bd-meta,.dbzh3bd-panel.dbzh3bd-rv2v-panel .dbzh3bd-seg-head .dbzh3bd-meta{color:#8a8a8a;font-size:11px;line-height:1.45;padding:0;min-width:0}
+.dbzh3bd-prompt-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,38%);gap:8px;align-items:stretch}
+.dbzh3bd-prompt-layout>.dbzh3bd-prompt-col{order:1}
+.dbzh3bd-prompt-layout>.dbzh3bd-refs-col{order:2}
+.dbzh3bd-prompt-layout.dbzh3bd-rv2v-layout{grid-template-columns:minmax(240px,.85fr) minmax(0,1.4fr);gap:12px}
+.dbzh3bd-prompt-layout.dbzh3bd-rv2v-layout>.dbzh3bd-refs-col{order:1}
+.dbzh3bd-prompt-layout.dbzh3bd-rv2v-layout>.dbzh3bd-prompt-col{order:2}
 /* rv2v live preview: under prompt (same stack as r2v right column) */
-.bd-prompt-layout.bd-rv2v-layout.bd-rv2v-with-live>.bd-prompt-col{gap:10px}
-.bd-prompt-layout.bd-rv2v-layout.bd-rv2v-with-live>.bd-prompt-col .bd-prompt{min-height:160px;flex:1 1 auto}
-.bd-prompt-layout.bd-rv2v-layout.bd-rv2v-with-live>.bd-prompt-col>.bd-live-sample{margin:0;padding:8px 10px;min-height:0;flex:0 0 auto;border-radius:10px}
-.bd-prompt-layout.bd-rv2v-layout.bd-rv2v-with-live .bd-live-sample-body{min-height:180px;max-height:280px}
-.bd-prompt-layout.bd-rv2v-layout.bd-rv2v-with-live .bd-live-sample-body img{width:100%;max-height:280px;object-fit:contain}
-.bd-prompt-layout.bd-v2v-layout{grid-template-columns:1fr;gap:0}
-.bd-prompt-layout.bd-v2v-layout.bd-v2v-with-live{grid-template-columns:minmax(0,1.25fr) minmax(240px,.9fr);gap:12px;align-items:stretch}
-.bd-prompt-layout.bd-v2v-layout.bd-v2v-with-live>.bd-prompt-col{order:1;min-height:220px}
-.bd-prompt-layout.bd-v2v-layout.bd-v2v-with-live>.bd-prompt-col .bd-prompt{flex:1 1 auto;min-height:180px}
-.bd-prompt-layout.bd-v2v-layout.bd-v2v-with-live>.bd-refs-col{display:none!important}
-.bd-prompt-layout.bd-v2v-layout.bd-v2v-with-live>.bd-live-sample{order:2;margin:0;height:100%;min-height:220px;align-self:stretch}
-.bd-prompt-layout.bd-v2v-layout.bd-v2v-with-live .bd-live-sample-body{flex:1 1 auto;min-height:180px;max-height:none}
-.bd-prompt-layout.bd-v2v-layout.bd-v2v-with-live .bd-live-sample-body img{max-height:100%}
-.bd-prompt-col{display:flex;flex-direction:column;gap:5px;min-width:0}
-.bd-rv2v-layout .bd-prompt-col,.bd-v2v-layout .bd-prompt-col{background:#0c0c0c;border:1px solid #262626;border-radius:10px;padding:10px 12px;gap:6px;min-height:220px}
-.bd-v2v-layout .bd-prompt-col{min-height:200px}
-.bd-prompt-col .bd-label,.bd-refs-col .bd-label{color:#888;font-size:10px;line-height:1.2;flex-shrink:0}
-.bd-rv2v-layout .bd-prompt-col .bd-label,.bd-v2v-layout .bd-prompt-col .bd-label{color:#eaeaea;font-size:11px;font-weight:700;letter-spacing:.02em}
-.bd-wrap.locale-en .bd-rv2v-layout .bd-prompt-col .bd-label,.bd-wrap.locale-en .bd-v2v-layout .bd-prompt-col .bd-label{text-transform:uppercase;letter-spacing:.08em}
-.bd-prompt{width:100%;min-height:96px;background:#181818;border:1px solid #333;border-radius:6px;color:#eee;padding:8px;resize:vertical;font-size:12px;box-sizing:border-box;font-family:inherit;line-height:1.35;flex:1}
-.bd-prompt-col .bd-token-wrap{flex:1 1 auto;min-height:96px;width:100%}
-.bd-ref.bd-ref-flash,.bd-batch-ref.bd-ref-flash,.bd-ref-audio.bd-ref-flash,.bd-batch-audio.bd-ref-flash,.bd-batch-video.bd-ref-flash{outline:2px solid #4fff8f;outline-offset:1px;border-color:#4fff8f!important}
-.bd-rv2v-layout .bd-prompt,.bd-v2v-layout .bd-prompt{min-height:220px;background:#101010;border-color:#2e2e2e;border-radius:8px;padding:10px;font-size:12px;line-height:1.45}
-.bd-v2v-layout .bd-prompt{min-height:180px}
-.bd-prompt-negative{display:none!important}
-.bd-refs-col{display:flex;flex-direction:column;gap:4px;min-width:0;height:100%}
-.bd-rv2v-layout .bd-refs-col{gap:10px}
-.bd-refs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:100%;flex:1;align-content:start}
-.bd-rv2v-layout .bd-refs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:0}
-.bd-ref{position:relative;width:100%;aspect-ratio:1;min-width:0;max-height:64px;border:1px dashed #555;border-radius:4px;background:#111;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;font-size:9px;color:#666;transition:border-color .15s,background .15s}
-.bd-rv2v-layout .bd-ref{max-height:none;min-height:0;border-radius:8px;border:1px dashed #333;background:#080808;color:#555;font-size:10px}
-.bd-ref.has-img{cursor:grab;border-style:solid}
-.bd-rv2v-layout .bd-ref.has-img{border-color:#3a3a3a;background:#000}
-.bd-ref.has-img:active{cursor:grabbing}
-.bd-ref:hover{border-color:#7a9cff;background:#1a1a1a}
-.bd-rv2v-layout .bd-ref:hover{border-color:#5a5a5a;background:#101010}
-.bd-ref .bd-ref-tag{position:absolute;inset:auto 0 3px 0;text-align:center;font-size:9px;color:#777;pointer-events:none;line-height:1}
-.bd-ref.has-img .bd-ref-tag{display:none}
-.bd-rv2v-layout .bd-ref .bd-ref-tag,.bd-rv2v-layout .bd-ref .cap{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 5px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.78));color:#ddd;font-size:10px;font-weight:600;text-align:center;pointer-events:none;z-index:2}
-.bd-rv2v-layout .bd-ref:not(.has-img) .bd-ref-tag,.bd-rv2v-layout .bd-ref:not(.has-img) .cap{position:static;padding:0;background:none;color:#666;font-weight:500}
-.bd-rv2v-layout .bd-ref.has-img .bd-ref-tag{display:block}
-.bd-rv2v-layout .bd-ref img{object-fit:contain;object-position:center;background:#000}
-.bd-rv2v-layout .bd-ref .dot{position:absolute;left:6px;top:6px;width:7px;height:7px;border-radius:50%;background:#4fff8f;box-shadow:0 0 0 2px rgba(0,0,0,.5);z-index:2}
-.bd-rv2v-layout .bd-ref .x{top:4px;right:4px;width:20px;height:20px;border-radius:6px;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);color:#ff9a9a;font-size:14px;font-weight:700;z-index:3}
-.bd-rv2v-layout .bd-ref:hover .x,.bd-rv2v-layout .bd-ref:focus-within .x{display:flex}
-.bd-rv2v-layout .bd-ref.bd-r2v-pic-hidden{display:none!important}
-.bd-rv2v-layout .bd-refs-images-wrap,.bd-rv2v-layout .bd-ref-audios-wrap,.bd-rv2v-layout .bd-ref-videos-wrap{margin-top:0}
-.bd-select{background:#181818;border:1px solid #333;border-radius:4px;color:#eee;padding:4px 6px;font-size:11px;max-width:240px;box-sizing:border-box}
-.bd-actions>.bd-select{padding:6px 10px;font-size:11px;line-height:1.35;height:29px;min-height:29px;max-width:min(480px,55vw)}
-.bd-ref img{width:100%;height:100%;object-fit:cover}
-.bd-ref .x{position:absolute;top:1px;right:3px;color:#f88;font-size:12px;line-height:1;display:none}
-.bd-ref:hover .x{display:block}
-.bd-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.bd-meta{color:#888;font-size:10px}
-.bd-video-tag{color:#4fff8f;font-size:10px}
-.bd-num{width:42px;background:#181818;border:1px solid #333;border-radius:4px;color:#eee;padding:5px 4px;font-size:11px;text-align:center;-moz-appearance:textfield}
-.bd-num::-webkit-outer-spin-button,.bd-num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.bd-output label{color:#888;font-size:10px;white-space:nowrap}
-.bd-output .bd-out-fixed{display:flex;gap:4px;align-items:center}
-.bd-output .bd-out-fixed.hidden{display:none}
+.dbzh3bd-prompt-layout.dbzh3bd-rv2v-layout.dbzh3bd-rv2v-with-live>.dbzh3bd-prompt-col{gap:10px}
+.dbzh3bd-prompt-layout.dbzh3bd-rv2v-layout.dbzh3bd-rv2v-with-live>.dbzh3bd-prompt-col .dbzh3bd-prompt{min-height:160px;flex:1 1 auto}
+.dbzh3bd-prompt-layout.dbzh3bd-rv2v-layout.dbzh3bd-rv2v-with-live>.dbzh3bd-prompt-col>.dbzh3bd-live-sample{margin:0;padding:8px 10px;min-height:0;flex:0 0 auto;border-radius:10px}
+.dbzh3bd-prompt-layout.dbzh3bd-rv2v-layout.dbzh3bd-rv2v-with-live .dbzh3bd-live-sample-body{min-height:180px;max-height:280px}
+.dbzh3bd-prompt-layout.dbzh3bd-rv2v-layout.dbzh3bd-rv2v-with-live .dbzh3bd-live-sample-body img{width:100%;max-height:280px;object-fit:contain}
+.dbzh3bd-prompt-layout.dbzh3bd-v2v-layout{grid-template-columns:1fr;gap:0}
+.dbzh3bd-prompt-layout.dbzh3bd-v2v-layout.dbzh3bd-v2v-with-live{grid-template-columns:minmax(0,1.25fr) minmax(240px,.9fr);gap:12px;align-items:stretch}
+.dbzh3bd-prompt-layout.dbzh3bd-v2v-layout.dbzh3bd-v2v-with-live>.dbzh3bd-prompt-col{order:1;min-height:220px}
+.dbzh3bd-prompt-layout.dbzh3bd-v2v-layout.dbzh3bd-v2v-with-live>.dbzh3bd-prompt-col .dbzh3bd-prompt{flex:1 1 auto;min-height:180px}
+.dbzh3bd-prompt-layout.dbzh3bd-v2v-layout.dbzh3bd-v2v-with-live>.dbzh3bd-refs-col{display:none!important}
+.dbzh3bd-prompt-layout.dbzh3bd-v2v-layout.dbzh3bd-v2v-with-live>.dbzh3bd-live-sample{order:2;margin:0;height:100%;min-height:220px;align-self:stretch}
+.dbzh3bd-prompt-layout.dbzh3bd-v2v-layout.dbzh3bd-v2v-with-live .dbzh3bd-live-sample-body{flex:1 1 auto;min-height:180px;max-height:none}
+.dbzh3bd-prompt-layout.dbzh3bd-v2v-layout.dbzh3bd-v2v-with-live .dbzh3bd-live-sample-body img{max-height:100%}
+.dbzh3bd-prompt-col{display:flex;flex-direction:column;gap:5px;min-width:0}
+.dbzh3bd-rv2v-layout .dbzh3bd-prompt-col,.dbzh3bd-v2v-layout .dbzh3bd-prompt-col{background:#0c0c0c;border:1px solid #262626;border-radius:10px;padding:10px 12px;gap:6px;min-height:220px}
+.dbzh3bd-v2v-layout .dbzh3bd-prompt-col{min-height:200px}
+.dbzh3bd-prompt-col .dbzh3bd-label,.dbzh3bd-refs-col .dbzh3bd-label{color:#888;font-size:10px;line-height:1.2;flex-shrink:0}
+.dbzh3bd-rv2v-layout .dbzh3bd-prompt-col .dbzh3bd-label,.dbzh3bd-v2v-layout .dbzh3bd-prompt-col .dbzh3bd-label{color:#eaeaea;font-size:11px;font-weight:700;letter-spacing:.02em}
+.dbzh3bd-wrap.locale-en .dbzh3bd-rv2v-layout .dbzh3bd-prompt-col .dbzh3bd-label,.dbzh3bd-wrap.locale-en .dbzh3bd-v2v-layout .dbzh3bd-prompt-col .dbzh3bd-label{text-transform:uppercase;letter-spacing:.08em}
+.dbzh3bd-prompt{width:100%;min-height:96px;background:#181818;border:1px solid #333;border-radius:6px;color:#eee;padding:8px;resize:vertical;font-size:12px;box-sizing:border-box;font-family:inherit;line-height:1.35;flex:1}
+.dbzh3bd-prompt-col .dbzh3bd-token-wrap{flex:1 1 auto;min-height:96px;width:100%}
+.dbzh3bd-ref.dbzh3bd-ref-flash,.dbzh3bd-batch-ref.dbzh3bd-ref-flash,.dbzh3bd-ref-audio.dbzh3bd-ref-flash,.dbzh3bd-batch-audio.dbzh3bd-ref-flash,.dbzh3bd-batch-video.dbzh3bd-ref-flash{outline:2px solid #4fff8f;outline-offset:1px;border-color:#4fff8f!important}
+.dbzh3bd-rv2v-layout .dbzh3bd-prompt,.dbzh3bd-v2v-layout .dbzh3bd-prompt{min-height:220px;background:#101010;border-color:#2e2e2e;border-radius:8px;padding:10px;font-size:12px;line-height:1.45}
+.dbzh3bd-v2v-layout .dbzh3bd-prompt{min-height:180px}
+.dbzh3bd-prompt-negative{display:none!important}
+.dbzh3bd-refs-col{display:flex;flex-direction:column;gap:4px;min-width:0;height:100%}
+.dbzh3bd-rv2v-layout .dbzh3bd-refs-col{gap:10px}
+.dbzh3bd-refs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:100%;flex:1;align-content:start}
+.dbzh3bd-rv2v-layout .dbzh3bd-refs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:0}
+.dbzh3bd-ref{position:relative;width:100%;aspect-ratio:1;min-width:0;max-height:64px;border:1px dashed #555;border-radius:4px;background:#111;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;font-size:9px;color:#666;transition:border-color .15s,background .15s}
+.dbzh3bd-rv2v-layout .dbzh3bd-ref{max-height:none;min-height:0;border-radius:8px;border:1px dashed #333;background:#080808;color:#555;font-size:10px}
+.dbzh3bd-ref.has-img{cursor:grab;border-style:solid}
+.dbzh3bd-rv2v-layout .dbzh3bd-ref.has-img{border-color:#3a3a3a;background:#000}
+.dbzh3bd-ref.has-img:active{cursor:grabbing}
+.dbzh3bd-ref:hover{border-color:#7a9cff;background:#1a1a1a}
+.dbzh3bd-rv2v-layout .dbzh3bd-ref:hover{border-color:#5a5a5a;background:#101010}
+.dbzh3bd-ref .dbzh3bd-ref-tag{position:absolute;inset:auto 0 3px 0;text-align:center;font-size:9px;color:#777;pointer-events:none;line-height:1}
+.dbzh3bd-ref.has-img .dbzh3bd-ref-tag{display:none}
+.dbzh3bd-rv2v-layout .dbzh3bd-ref .dbzh3bd-ref-tag,.dbzh3bd-rv2v-layout .dbzh3bd-ref .cap{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 5px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.78));color:#ddd;font-size:10px;font-weight:600;text-align:center;pointer-events:none;z-index:2}
+.dbzh3bd-rv2v-layout .dbzh3bd-ref:not(.has-img) .dbzh3bd-ref-tag,.dbzh3bd-rv2v-layout .dbzh3bd-ref:not(.has-img) .cap{position:static;padding:0;background:none;color:#666;font-weight:500}
+.dbzh3bd-rv2v-layout .dbzh3bd-ref.has-img .dbzh3bd-ref-tag{display:block}
+.dbzh3bd-rv2v-layout .dbzh3bd-ref img{object-fit:contain;object-position:center;background:#000}
+.dbzh3bd-rv2v-layout .dbzh3bd-ref .dot{position:absolute;left:6px;top:6px;width:7px;height:7px;border-radius:50%;background:#4fff8f;box-shadow:0 0 0 2px rgba(0,0,0,.5);z-index:2}
+.dbzh3bd-rv2v-layout .dbzh3bd-ref .x{top:4px;right:4px;width:20px;height:20px;border-radius:6px;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);color:#ff9a9a;font-size:14px;font-weight:700;z-index:3}
+.dbzh3bd-rv2v-layout .dbzh3bd-ref:hover .x,.dbzh3bd-rv2v-layout .dbzh3bd-ref:focus-within .x{display:flex}
+.dbzh3bd-rv2v-layout .dbzh3bd-ref.dbzh3bd-r2v-pic-hidden{display:none!important}
+.dbzh3bd-rv2v-layout .dbzh3bd-refs-images-wrap,.dbzh3bd-rv2v-layout .dbzh3bd-ref-audios-wrap,.dbzh3bd-rv2v-layout .dbzh3bd-ref-videos-wrap{margin-top:0}
+.dbzh3bd-select{background:#181818;border:1px solid #333;border-radius:4px;color:#eee;padding:4px 6px;font-size:11px;max-width:240px;box-sizing:border-box}
+.dbzh3bd-actions>.dbzh3bd-select{padding:6px 10px;font-size:11px;line-height:1.35;height:29px;min-height:29px;max-width:min(480px,55vw)}
+.dbzh3bd-ref img{width:100%;height:100%;object-fit:cover}
+.dbzh3bd-ref .x{position:absolute;top:1px;right:3px;color:#f88;font-size:12px;line-height:1;display:none}
+.dbzh3bd-ref:hover .x{display:block}
+.dbzh3bd-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dbzh3bd-meta{color:#888;font-size:10px}
+.dbzh3bd-video-tag{color:#4fff8f;font-size:10px}
+.dbzh3bd-num{width:42px;background:#181818;border:1px solid #333;border-radius:4px;color:#eee;padding:5px 4px;font-size:11px;text-align:center;-moz-appearance:textfield}
+.dbzh3bd-num::-webkit-outer-spin-button,.dbzh3bd-num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.dbzh3bd-output label{color:#888;font-size:10px;white-space:nowrap}
+.dbzh3bd-output .dbzh3bd-out-fixed{display:flex;gap:4px;align-items:center}
+.dbzh3bd-output .dbzh3bd-out-fixed.hidden{display:none}
 /* Do not use margin-top:auto — with an oversized min-height it creates a huge empty gap above the status bar. */
-.bd-run-status{width:100%;box-sizing:border-box;padding:8px 10px;background:#151515;border:1px solid #333;border-radius:6px;display:flex;flex-direction:column;gap:5px;margin-top:6px;margin-bottom:0;flex-shrink:0}
-.bd-run-status.idle .bd-run-title{color:#888}
-.bd-run-status.active .bd-run-title{color:#4fff8f}
-.bd-run-status.done .bd-run-title{color:#7a9cff}
-.bd-run-status.error .bd-run-title{color:#f88}
-.bd-run-title{font-size:11px;font-weight:600;line-height:1.35}
-.bd-run-detail{color:#999;font-size:10px;line-height:1.4}
-.bd-run-bars{display:flex;flex-direction:column;gap:3px}
-.bd-run-bar{height:5px;background:#2a2a2a;border-radius:3px;overflow:hidden}
-.bd-run-bar-fill{height:100%;background:linear-gradient(90deg,#2a6b4a,#4fff8f);border-radius:3px;transition:width .15s ease}
-.bd-run-bar-sub .bd-run-bar-fill{background:linear-gradient(90deg,#3a5080,#7a9cff)}
+.dbzh3bd-run-status{width:100%;box-sizing:border-box;padding:8px 10px;background:#151515;border:1px solid #333;border-radius:6px;display:flex;flex-direction:column;gap:5px;margin-top:6px;margin-bottom:0;flex-shrink:0}
+.dbzh3bd-run-status.idle .dbzh3bd-run-title{color:#888}
+.dbzh3bd-run-status.active .dbzh3bd-run-title{color:#4fff8f}
+.dbzh3bd-run-status.done .dbzh3bd-run-title{color:#7a9cff}
+.dbzh3bd-run-status.error .dbzh3bd-run-title{color:#f88}
+.dbzh3bd-run-title{font-size:11px;font-weight:600;line-height:1.35}
+.dbzh3bd-run-detail{color:#999;font-size:10px;line-height:1.4}
+.dbzh3bd-run-bars{display:flex;flex-direction:column;gap:3px}
+.dbzh3bd-run-bar{height:5px;background:#2a2a2a;border-radius:3px;overflow:hidden}
+.dbzh3bd-run-bar-fill{height:100%;background:linear-gradient(90deg,#2a6b4a,#4fff8f);border-radius:3px;transition:width .15s ease}
+.dbzh3bd-run-bar-sub .dbzh3bd-run-bar-fill{background:linear-gradient(90deg,#3a5080,#7a9cff)}
 .hidden{display:none!important}
-.bd-controls.hidden{display:none!important}
-.bd-gen-src{width:100%;min-height:72px;max-height:100px;border:1px dashed #555;border-radius:4px;background:#111;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;color:#666;font-size:10px;margin-top:4px;position:relative;box-sizing:border-box}
-.bd-gen-src.has-img{border-style:solid;border-color:#444}
-.bd-gen-src img{width:100%;height:100%;object-fit:contain;background:#000}
-.bd-gen-src .x{position:absolute;top:1px;right:3px;color:#f88;font-size:12px;line-height:1;display:none;cursor:pointer;z-index:2}
-.bd-gen-src.has-img:hover .x{display:block}
-.bd-gen-src.has-video{padding:0;cursor:default;align-items:stretch;justify-content:flex-start;flex-direction:column}
-.bd-gen-src.has-video .bd-ref-video-preview{width:100%;flex:1;min-height:100px;max-height:220px;object-fit:contain;background:#000;display:block;border-radius:3px}
-.bd-gen-src .bd-ref-replace{position:absolute;bottom:4px;left:4px;z-index:3;background:rgba(0,0,0,.72);color:#ccc;border:1px solid #555;border-radius:3px;padding:2px 7px;font-size:9px;cursor:pointer;line-height:1.4}
-.bd-gen-src .bd-ref-replace:hover{color:#fff;border-color:#888}
-.bd-gen-src.has-video .x{display:block;z-index:3}
-.bd-ref-video-col{display:flex;flex-direction:column;gap:4px;min-width:0;width:100%;flex:1}
-.bd-ref-video-col .bd-gen-src{min-height:140px;max-height:none;flex:1}
-.bd-ref-video-name{word-break:break-all;line-height:1.3}
-.bd-ref-audios-wrap,.bd-ref-videos-wrap{display:flex;flex-direction:column;gap:4px;margin-top:6px;width:100%}
-.bd-ref-audios,.bd-ref-videos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%}
-.bd-rv2v-layout .bd-ref-audios,.bd-rv2v-layout .bd-ref-videos{gap:7px}
-.bd-ref-audio,.bd-ref-video{position:relative;min-height:52px;border:1px dashed #555;border-radius:4px;background:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:6px 4px;box-sizing:border-box;font-size:9px;color:#666;text-align:center;line-height:1.25}
-.bd-rv2v-layout .bd-ref-audio,.bd-rv2v-layout .bd-ref-video{min-height:0;height:auto;align-items:stretch;justify-content:flex-start;gap:6px;padding:6px;border-radius:8px;border:1px dashed #333;background:#080808;text-align:left;font-size:11px;color:#777}
-.bd-ref-audio.has-audio,.bd-ref-video.has-video{border-style:solid;border-color:#4a6a4a;color:#cfe;background:#152015}
-.bd-rv2v-layout .bd-ref-audio.has-audio,.bd-rv2v-layout .bd-ref-video.has-video{border-color:#2f4a38;background:#101812;color:#d8ebe0}
-.bd-ref-audio:hover,.bd-ref-video:hover{border-color:#7a9cff;background:#1a1a1a}
-.bd-rv2v-layout .bd-ref-audio:hover,.bd-rv2v-layout .bd-ref-video:hover{border-color:#555;background:#101010}
-.bd-ref-audio.has-audio:hover,.bd-ref-video.has-video:hover{background:#1a2a1a}
-.bd-rv2v-layout .bd-ref-audio .bd-r2v-thumb{width:100%;height:44px;border-radius:6px}
-.bd-rv2v-layout .bd-ref-video .bd-r2v-thumb,.bd-rv2v-layout .bd-ref-video .bd-r2v-thumb-video{width:100%;height:auto;aspect-ratio:16/9;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#0c1014;border:1px solid #222;color:#6a7a8a;position:relative}
-.bd-rv2v-layout .bd-ref-audio.has-audio .bd-r2v-thumb,.bd-rv2v-layout .bd-ref-video.has-video .bd-r2v-thumb{border-color:#3a5a45;color:#8fdfb0;background:#152018}
-.bd-rv2v-layout .bd-ref-audio .bd-r2v-meta,.bd-rv2v-layout .bd-ref-video .bd-r2v-meta{flex-direction:row;align-items:center;justify-content:space-between;gap:4px}
-.bd-rv2v-layout .bd-ref-audio audio.bd-r2v-media{position:absolute;width:0;height:0;opacity:0;pointer-events:none}
-.bd-rv2v-layout .bd-ref-video video.bd-r2v-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.bd-ref-audio .bd-ref-audio-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9ad;font-size:9px;padding:0 2px}
-.bd-rv2v-layout .bd-ref-audio .bd-ref-audio-name,.bd-rv2v-layout .bd-ref-audio .name,.bd-rv2v-layout .bd-ref-video .name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#666;font-size:10px;padding:0}
-.bd-ref-audio .x,.bd-ref-video .x{position:absolute;top:1px;right:3px;color:#f88;font-size:12px;line-height:1;display:none}
-.bd-rv2v-layout .bd-ref-audio .x,.bd-rv2v-layout .bd-ref-video .x{top:8px;right:8px;width:20px;height:20px;border-radius:6px;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);color:#ff9a9a;font-size:14px;font-weight:700;z-index:3}
-.bd-ref-audio:hover .x,.bd-ref-video:hover .x{display:block}
-.bd-rv2v-layout .bd-ref-audio:hover .x,.bd-rv2v-layout .bd-ref-video:hover .x{display:flex}
-.bd-rv2v-layout .bd-refs-images-wrap.bd-r2v-section,.bd-rv2v-layout .bd-ref-audios-wrap.bd-r2v-section,.bd-rv2v-layout .bd-ref-videos-wrap.bd-r2v-section{display:flex;flex-direction:column;gap:8px}
-.bd-r2v-section-count:empty{display:none}
-.bd-r2v-section-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
-.bd-r2v-pick-existing{background:transparent;border:1px solid #3a3a3a;color:#c8c8c8;border-radius:6px;padding:2px 8px;font-size:10px;cursor:pointer;line-height:1.4;white-space:nowrap}
-.bd-r2v-pick-existing:hover{border-color:#4fff8f;color:#4fff8f}
-.bd-r2v-pick-existing:disabled{opacity:.4;cursor:not-allowed;border-color:#333;color:#666}
-.bd-prompt-layout:not(.bd-rv2v-layout) .bd-r2v-section-head{display:contents}
-.bd-prompt-layout:not(.bd-rv2v-layout) .bd-r2v-section-count,
-.bd-prompt-layout:not(.bd-rv2v-layout) .bd-r2v-pick-existing{display:none}
-.bd-continuous-ref{display:flex;align-items:center;gap:6px;font-size:10px;color:#aaa;user-select:none;margin-left:8px}
-.bd-continuous-ref label{display:flex;align-items:center;gap:4px;cursor:pointer}
-.bd-continuous-ref input[type="checkbox"]{width:14px;height:14px;margin:0;cursor:pointer;accent-color:#4fff8f}
-.bd-gen-fc-row{display:flex;align-items:center;gap:6px;margin-top:6px}
+.dbzh3bd-controls.hidden{display:none!important}
+.dbzh3bd-gen-src{width:100%;min-height:72px;max-height:100px;border:1px dashed #555;border-radius:4px;background:#111;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;color:#666;font-size:10px;margin-top:4px;position:relative;box-sizing:border-box}
+.dbzh3bd-gen-src.has-img{border-style:solid;border-color:#444}
+.dbzh3bd-gen-src img{width:100%;height:100%;object-fit:contain;background:#000}
+.dbzh3bd-gen-src .x{position:absolute;top:1px;right:3px;color:#f88;font-size:12px;line-height:1;display:none;cursor:pointer;z-index:2}
+.dbzh3bd-gen-src.has-img:hover .x{display:block}
+.dbzh3bd-gen-src.has-video{padding:0;cursor:default;align-items:stretch;justify-content:flex-start;flex-direction:column}
+.dbzh3bd-gen-src.has-video .dbzh3bd-ref-video-preview{width:100%;flex:1;min-height:100px;max-height:220px;object-fit:contain;background:#000;display:block;border-radius:3px}
+.dbzh3bd-gen-src .dbzh3bd-ref-replace{position:absolute;bottom:4px;left:4px;z-index:3;background:rgba(0,0,0,.72);color:#ccc;border:1px solid #555;border-radius:3px;padding:2px 7px;font-size:9px;cursor:pointer;line-height:1.4}
+.dbzh3bd-gen-src .dbzh3bd-ref-replace:hover{color:#fff;border-color:#888}
+.dbzh3bd-gen-src.has-video .x{display:block;z-index:3}
+.dbzh3bd-ref-video-col{display:flex;flex-direction:column;gap:4px;min-width:0;width:100%;flex:1}
+.dbzh3bd-ref-video-col .dbzh3bd-gen-src{min-height:140px;max-height:none;flex:1}
+.dbzh3bd-ref-video-name{word-break:break-all;line-height:1.3}
+.dbzh3bd-ref-audios-wrap,.dbzh3bd-ref-videos-wrap{display:flex;flex-direction:column;gap:4px;margin-top:6px;width:100%}
+.dbzh3bd-ref-audios,.dbzh3bd-ref-videos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%}
+.dbzh3bd-rv2v-layout .dbzh3bd-ref-audios,.dbzh3bd-rv2v-layout .dbzh3bd-ref-videos{gap:7px}
+.dbzh3bd-ref-audio,.dbzh3bd-ref-video{position:relative;min-height:52px;border:1px dashed #555;border-radius:4px;background:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:6px 4px;box-sizing:border-box;font-size:9px;color:#666;text-align:center;line-height:1.25}
+.dbzh3bd-rv2v-layout .dbzh3bd-ref-audio,.dbzh3bd-rv2v-layout .dbzh3bd-ref-video{min-height:0;height:auto;align-items:stretch;justify-content:flex-start;gap:6px;padding:6px;border-radius:8px;border:1px dashed #333;background:#080808;text-align:left;font-size:11px;color:#777}
+.dbzh3bd-ref-audio.has-audio,.dbzh3bd-ref-video.has-video{border-style:solid;border-color:#4a6a4a;color:#cfe;background:#152015}
+.dbzh3bd-rv2v-layout .dbzh3bd-ref-audio.has-audio,.dbzh3bd-rv2v-layout .dbzh3bd-ref-video.has-video{border-color:#2f4a38;background:#101812;color:#d8ebe0}
+.dbzh3bd-ref-audio:hover,.dbzh3bd-ref-video:hover{border-color:#7a9cff;background:#1a1a1a}
+.dbzh3bd-rv2v-layout .dbzh3bd-ref-audio:hover,.dbzh3bd-rv2v-layout .dbzh3bd-ref-video:hover{border-color:#555;background:#101010}
+.dbzh3bd-ref-audio.has-audio:hover,.dbzh3bd-ref-video.has-video:hover{background:#1a2a1a}
+.dbzh3bd-rv2v-layout .dbzh3bd-ref-audio .dbzh3bd-r2v-thumb{width:100%;height:44px;border-radius:6px}
+.dbzh3bd-rv2v-layout .dbzh3bd-ref-video .dbzh3bd-r2v-thumb,.dbzh3bd-rv2v-layout .dbzh3bd-ref-video .dbzh3bd-r2v-thumb-video{width:100%;height:auto;aspect-ratio:16/9;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#0c1014;border:1px solid #222;color:#6a7a8a;position:relative}
+.dbzh3bd-rv2v-layout .dbzh3bd-ref-audio.has-audio .dbzh3bd-r2v-thumb,.dbzh3bd-rv2v-layout .dbzh3bd-ref-video.has-video .dbzh3bd-r2v-thumb{border-color:#3a5a45;color:#8fdfb0;background:#152018}
+.dbzh3bd-rv2v-layout .dbzh3bd-ref-audio .dbzh3bd-r2v-meta,.dbzh3bd-rv2v-layout .dbzh3bd-ref-video .dbzh3bd-r2v-meta{flex-direction:row;align-items:center;justify-content:space-between;gap:4px}
+.dbzh3bd-rv2v-layout .dbzh3bd-ref-audio audio.dbzh3bd-r2v-media{position:absolute;width:0;height:0;opacity:0;pointer-events:none}
+.dbzh3bd-rv2v-layout .dbzh3bd-ref-video video.dbzh3bd-r2v-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.dbzh3bd-ref-audio .dbzh3bd-ref-audio-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9ad;font-size:9px;padding:0 2px}
+.dbzh3bd-rv2v-layout .dbzh3bd-ref-audio .dbzh3bd-ref-audio-name,.dbzh3bd-rv2v-layout .dbzh3bd-ref-audio .name,.dbzh3bd-rv2v-layout .dbzh3bd-ref-video .name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#666;font-size:10px;padding:0}
+.dbzh3bd-ref-audio .x,.dbzh3bd-ref-video .x{position:absolute;top:1px;right:3px;color:#f88;font-size:12px;line-height:1;display:none}
+.dbzh3bd-rv2v-layout .dbzh3bd-ref-audio .x,.dbzh3bd-rv2v-layout .dbzh3bd-ref-video .x{top:8px;right:8px;width:20px;height:20px;border-radius:6px;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);color:#ff9a9a;font-size:14px;font-weight:700;z-index:3}
+.dbzh3bd-ref-audio:hover .x,.dbzh3bd-ref-video:hover .x{display:block}
+.dbzh3bd-rv2v-layout .dbzh3bd-ref-audio:hover .x,.dbzh3bd-rv2v-layout .dbzh3bd-ref-video:hover .x{display:flex}
+.dbzh3bd-rv2v-layout .dbzh3bd-refs-images-wrap.dbzh3bd-r2v-section,.dbzh3bd-rv2v-layout .dbzh3bd-ref-audios-wrap.dbzh3bd-r2v-section,.dbzh3bd-rv2v-layout .dbzh3bd-ref-videos-wrap.dbzh3bd-r2v-section{display:flex;flex-direction:column;gap:8px}
+.dbzh3bd-r2v-section-count:empty{display:none}
+.dbzh3bd-r2v-section-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.dbzh3bd-r2v-pick-existing{background:transparent;border:1px solid #3a3a3a;color:#c8c8c8;border-radius:6px;padding:2px 8px;font-size:10px;cursor:pointer;line-height:1.4;white-space:nowrap}
+.dbzh3bd-r2v-pick-existing:hover{border-color:#4fff8f;color:#4fff8f}
+.dbzh3bd-r2v-pick-existing:disabled{opacity:.4;cursor:not-allowed;border-color:#333;color:#666}
+.dbzh3bd-prompt-layout:not(.dbzh3bd-rv2v-layout) .dbzh3bd-r2v-section-head{display:contents}
+.dbzh3bd-prompt-layout:not(.dbzh3bd-rv2v-layout) .dbzh3bd-r2v-section-count,
+.dbzh3bd-prompt-layout:not(.dbzh3bd-rv2v-layout) .dbzh3bd-r2v-pick-existing{display:none}
+.dbzh3bd-continuous-ref{display:flex;align-items:center;gap:6px;font-size:10px;color:#aaa;user-select:none;margin-left:8px}
+.dbzh3bd-continuous-ref label{display:flex;align-items:center;gap:4px;cursor:pointer}
+.dbzh3bd-continuous-ref input[type="checkbox"]{width:14px;height:14px;margin:0;cursor:pointer;accent-color:#4fff8f}
+.dbzh3bd-gen-fc-row{display:flex;align-items:center;gap:6px;margin-top:6px}
 ${IMAGE_BATCH_STYLES}
 ${FL2V_STYLES}
 @media(max-width:768px){
-.bd-prompt-layout,.bd-prompt-layout.bd-rv2v-layout,.bd-prompt-layout.bd-v2v-layout,.bd-prompt-layout.bd-v2v-layout.bd-v2v-with-live{grid-template-columns:1fr}
-.bd-prompt-layout.bd-v2v-layout.bd-v2v-with-live>.bd-live-sample{order:3;min-height:160px}
-.bd-prompt-layout.bd-rv2v-layout.bd-rv2v-with-live .bd-live-sample-body{min-height:96px;max-height:140px}
-.bd-ref{max-height:64px}
-.bd-rv2v-layout .bd-ref{max-height:none}
-.bd-v2v-layout .bd-prompt,.bd-rv2v-layout .bd-prompt{min-height:140px}
-.bd-media-body{grid-template-columns:1fr}
-.bd-media-preview{min-height:180px}
-.bd-media-thead,.bd-media-tr{grid-template-columns:minmax(0,1fr) 72px 108px}
-.bd-media-table.bd-media-nodims .bd-media-thead,
-.bd-media-table.bd-media-nodims .bd-media-tr{grid-template-columns:minmax(0,1fr) 108px}
-.bd-media-td,.bd-media-th{padding:7px 8px}
+.dbzh3bd-prompt-layout,.dbzh3bd-prompt-layout.dbzh3bd-rv2v-layout,.dbzh3bd-prompt-layout.dbzh3bd-v2v-layout,.dbzh3bd-prompt-layout.dbzh3bd-v2v-layout.dbzh3bd-v2v-with-live{grid-template-columns:1fr}
+.dbzh3bd-prompt-layout.dbzh3bd-v2v-layout.dbzh3bd-v2v-with-live>.dbzh3bd-live-sample{order:3;min-height:160px}
+.dbzh3bd-prompt-layout.dbzh3bd-rv2v-layout.dbzh3bd-rv2v-with-live .dbzh3bd-live-sample-body{min-height:96px;max-height:140px}
+.dbzh3bd-ref{max-height:64px}
+.dbzh3bd-rv2v-layout .dbzh3bd-ref{max-height:none}
+.dbzh3bd-v2v-layout .dbzh3bd-prompt,.dbzh3bd-rv2v-layout .dbzh3bd-prompt{min-height:140px}
+.dbzh3bd-media-body{grid-template-columns:1fr}
+.dbzh3bd-media-preview{min-height:180px}
+.dbzh3bd-media-thead,.dbzh3bd-media-tr{grid-template-columns:minmax(0,1fr) 72px 108px}
+.dbzh3bd-media-table.dbzh3bd-media-nodims .dbzh3bd-media-thead,
+.dbzh3bd-media-table.dbzh3bd-media-nodims .dbzh3bd-media-tr{grid-template-columns:minmax(0,1fr) 108px}
+.dbzh3bd-media-td,.dbzh3bd-media-th{padding:7px 8px}
 }
 `;
 
@@ -1534,7 +1535,7 @@ async function uploadVideoChunked(file, onProgress) {
         body.append("total_chunks", String(totalChunks));
         body.append("filename", filename);
         body.append("chunk", file.slice(start, end), `${filename}.part`);
-        const resp = await api.fetchApi("/minimax/director/upload_chunk", { method: "POST", body });
+        const resp = await api.fetchApi("/dbz/h3/director/upload_chunk", { method: "POST", body });
         if (!resp.ok) {
             const text = await resp.text();
             throw new Error(text || t("upload.chunkFailed", { status: resp.status }));
@@ -1573,7 +1574,7 @@ function inputViewUrl(relativePath, type = "input") {
     return api.apiURL(`/view?${params.toString()}`);
 }
 
-const MEDIA_PICKER_VIEW_KEY = "minimax.director.mediaPickerView";
+const MEDIA_PICKER_VIEW_KEY = "dbz.h3.director.mediaPickerView";
 
 function readMediaPickerView() {
     try {
@@ -1694,7 +1695,7 @@ function hookTaskTypeWidget(node) {
     const orig = tw.callback;
     tw.callback = function (...args) {
         const r = orig?.apply(this, args);
-        const ed = node._minimaxEditor;
+        const ed = node._dbzH3Editor;
         if (ed?.globalTask) ed.globalTask.value = tw.value;
         ed?.onTaskTypeChanged?.(tw.value);
         return r;
@@ -1765,7 +1766,7 @@ function syncDirectorNodeSize(node, editor) {
 }
 
 function ensureDirectorDomWidgetWidth(node) {
-    const widget = node?._minimaxDomWidget;
+    const widget = node?._dbzH3DomWidget;
     const fullW = node?.size?.[0];
     if (!widget || !fullW) return false;
     if (widget.width === fullW) return false;
@@ -1774,7 +1775,7 @@ function ensureDirectorDomWidgetWidth(node) {
 }
 
 function moveDirectorDomWidgetToEnd(node) {
-    const widget = node?._minimaxDomWidget;
+    const widget = node?._dbzH3DomWidget;
     if (!widget || !node?.widgets?.length) return;
     const idx = node.widgets.indexOf(widget);
     if (idx === -1 || idx === node.widgets.length - 1) return;
@@ -1790,13 +1791,13 @@ const PERF_WIDGET_ORDER = [
     "cache_frames_codec",
     // cache_name 必须跟着性能组一起被搬（紧挨 cache_frames_codec）。漏掉它，
     // configure 阶段按位置塞 widgets_values 时会整体错位一位 —— 实测它抢到了
-    // BDGROUP「性能」的值。
+    // DBZ_H3_GROUP_HEADER「性能」的值。
     "cache_name",
     "clear_vram_before_decode",
 ];
 
 function moveDirectorPerfWidgetsBeforeTimeline(node) {
-    const dom = node?._minimaxDomWidget;
+    const dom = node?._dbzH3DomWidget;
     if (!node?.widgets?.length) return;
 
     const perfWidgets = PERF_WIDGET_ORDER
@@ -1819,7 +1820,7 @@ function finalizeDirectorWidgetOrder(node) {
     moveDirectorDomWidgetToEnd(node);
 }
 
-const DIRECTOR_DOM_WIDGET_NAME = "minimax_director_ui";
+const DIRECTOR_DOM_WIDGET_NAME = "dbz_h3_director_ui";
 
 function listDirectorDomWidgets(node) {
     return (node?.widgets || []).filter((w) => w?.name === DIRECTOR_DOM_WIDGET_NAME);
@@ -1829,10 +1830,10 @@ function listDirectorDomWidgets(node) {
 function pruneDirectorDomWidgets(node) {
     if (!node) return null;
     const dups = listDirectorDomWidgets(node);
-    const keep = dups.find((w) => w.element?.querySelector?.(":scope > .bd-wrap"))
-        || dups.find((w) => w === node._minimaxDomWidget && w?.element)
+    const keep = dups.find((w) => w.element?.querySelector?.(":scope > .dbzh3bd-wrap"))
+        || dups.find((w) => w === node._dbzH3DomWidget && w?.element)
         || dups.find((w) => w?.element)
-        || node._minimaxDomWidget
+        || node._dbzH3DomWidget
         || null;
     if (dups.length > 1) {
         for (const w of dups) {
@@ -1843,19 +1844,19 @@ function pruneDirectorDomWidgets(node) {
             w.element?.remove?.();
         }
     }
-    if (keep) node._minimaxDomWidget = keep;
+    if (keep) node._dbzH3DomWidget = keep;
     return keep || null;
 }
 
 function destroyDirectorEditor(node) {
-    const ed = node?._minimaxEditor;
+    const ed = node?._dbzH3Editor;
     if (!ed) {
-        if (node) node._minimaxEditor = null;
+        if (node) node._dbzH3Editor = null;
         return;
     }
     try { ed.destroy(); } catch { /* ignore */ }
-    if (node._minimaxEditor === ed) node._minimaxEditor = null;
-    if (ed.domWidget?._minimaxEditor === ed) ed.domWidget._minimaxEditor = null;
+    if (node._dbzH3Editor === ed) node._dbzH3Editor = null;
+    if (ed.domWidget?._dbzH3Editor === ed) ed.domWidget._dbzH3Editor = null;
 }
 
 function bindDirectorDomWidgetSizing(node, widget, getEditor) {
@@ -1886,35 +1887,35 @@ function bindDirectorDomWidgetSizing(node, widget, getEditor) {
 
 function initDirectorEditor(node) {
     // Must not share Bernini's `_directorDomWidget` — their loadedGraphNode mounts on that key.
-    if (!isMiniMaxH3DirectorNode(node)) return null;
+    if (!isDbzH3DirectorNode(node)) return null;
     const widget = pruneDirectorDomWidgets(node);
     const container = widget?.element;
     if (!container) return null;
 
-    const existing = node._minimaxEditor || widget._minimaxEditor;
+    const existing = node._dbzH3Editor || widget._dbzH3Editor;
     if (existing?.root && existing.container === container) {
-        node._minimaxEditor = existing;
-        widget._minimaxEditor = existing;
-        for (const wrap of [...container.querySelectorAll(":scope > .bd-wrap")]) {
+        node._dbzH3Editor = existing;
+        widget._dbzH3Editor = existing;
+        for (const wrap of [...container.querySelectorAll(":scope > .dbzh3bd-wrap")]) {
             if (wrap !== existing.root) wrap.remove();
         }
         return existing;
     }
-    // Constructor runs before `_minimaxEditor` is assigned; block re-entrant mounts
+    // Constructor runs before `_dbzH3Editor` is assigned; block re-entrant mounts
     // from onConfigure / loadedGraphNode / layout callbacks during buildDOM.
-    if (node._minimaxEditorMounting) return existing || null;
+    if (node._dbzH3EditorMounting) return existing || null;
 
     if (existing) destroyDirectorEditor(node);
 
-    node._minimaxEditorMounting = true;
+    node._dbzH3EditorMounting = true;
     try {
-        for (const wrap of [...container.querySelectorAll(":scope > .bd-wrap")]) wrap.remove();
+        for (const wrap of [...container.querySelectorAll(":scope > .dbzh3bd-wrap")]) wrap.remove();
         hookTaskTypeWidget(node);
-        const editor = new MiniMaxH3DirectorEditor(node, container, widget);
-        node._minimaxEditor = editor;
-        widget._minimaxEditor = editor;
+        const editor = new DbzH3DirectorEditor(node, container, widget);
+        node._dbzH3Editor = editor;
+        widget._dbzH3Editor = editor;
         ensureDirectorDomWidgetWidth(node);
-        bindDirectorDomWidgetSizing(node, widget, () => node._minimaxEditor);
+        bindDirectorDomWidgetSizing(node, widget, () => node._dbzH3Editor);
         // Only clamp true runaway; never steal normal user/workflow height (#7).
         healOversizedDirectorNode(node, editor);
         syncDirectorNodeSize(node, editor);
@@ -1922,21 +1923,21 @@ function initDirectorEditor(node) {
         return editor;
     } catch (err) {
         console.error("[MiniMax H3Director] UI init failed:", err);
-        return node._minimaxEditor || null;
+        return node._dbzH3Editor || null;
     } finally {
-        node._minimaxEditorMounting = false;
+        node._dbzH3EditorMounting = false;
     }
 }
 
 function patchDirectorDomWidgetLayout() {
     const canvas = app.canvas;
-    if (!canvas || canvas._minimaxDirectorLayoutPatch) return;
-    canvas._minimaxDirectorLayoutPatch = true;
+    if (!canvas || canvas._dbzH3DirectorLayoutPatch) return;
+    canvas._dbzH3DirectorLayoutPatch = true;
     const prev = canvas.onDrawForeground;
     canvas.onDrawForeground = function (ctx) {
         const graph = app.graph ?? canvas.graph;
         for (const node of graph?._nodes ?? graph?.nodes ?? []) {
-            if (node._minimaxEditor?.isPlaying) continue;
+            if (node._dbzH3Editor?.isPlaying) continue;
             ensureDirectorDomWidgetWidth(node);
         }
         return prev?.apply(this, arguments);
@@ -1952,8 +1953,8 @@ function directorEditableFromEventTarget(target) {
     let node = target;
     if (node?.nodeType === Node.TEXT_NODE) node = node.parentElement;
     if (!node?.closest) return null;
-    if (!node.closest(".mmx-host")) return null;
-    return node.closest("input, textarea, select, [contenteditable='true'], .bd-token-editor");
+    if (!node.closest(".dbzh3-host")) return null;
+    return node.closest("input, textarea, select, [contenteditable='true'], .dbzh3bd-token-editor");
 }
 
 /**
@@ -1962,8 +1963,8 @@ function directorEditableFromEventTarget(target) {
  * otherwise pastes the last copied nodes beside the Director.
  */
 function installDirectorClipboardGuard() {
-    if (typeof document === "undefined" || document.__mmxDirectorClipboardGuard) return;
-    document.__mmxDirectorClipboardGuard = true;
+    if (typeof document === "undefined" || document.__dbzH3DirectorClipboardGuard) return;
+    document.__dbzH3DirectorClipboardGuard = true;
 
     const blockBubbleToCanvas = (e) => {
         if (!directorEditableFromEventTarget(e.target)
@@ -1987,13 +1988,13 @@ function installDirectorClipboardGuard() {
         const canvas = app.canvas;
         if (!canvas) return;
         const wrap = (obj, key) => {
-            if (!obj || typeof obj[key] !== "function" || obj[key].__mmxDirectorPatched) return;
+            if (!obj || typeof obj[key] !== "function" || obj[key].__dbzH3DirectorPatched) return;
             const orig = obj[key];
             const patched = function (...args) {
                 if (directorEditableFromEventTarget(document.activeElement)) return null;
                 return orig.apply(this, args);
             };
-            patched.__mmxDirectorPatched = true;
+            patched.__dbzH3DirectorPatched = true;
             obj[key] = patched;
         };
         wrap(canvas, "pasteFromClipboard");
@@ -2236,7 +2237,7 @@ function parseTimeline(raw, totalFrames, fps) {
     }
 }
 
-class MiniMaxH3DirectorEditor {
+class DbzH3DirectorEditor {
     constructor(node, container, domWidget) {
         this.node = node;
         this.container = container;
@@ -2365,7 +2366,7 @@ class MiniMaxH3DirectorEditor {
         const r2v = this.hasExternalR2vGroups();
         const active = i2v || r2v;
         el.classList.toggle("hidden", !active);
-        this.root?.classList.toggle("bd-external-groups", active);
+        this.root?.classList.toggle("dbzh3bd-external-groups", active);
         // Refresh add/delete visibility when external wiring toggles.
         if (this.isR2vBatch?.()) setR2vToolbar(this, true);
         else if (this.isFl2vMode?.()) setFl2vToolbar(this, true);
@@ -2695,11 +2696,11 @@ class MiniMaxH3DirectorEditor {
     _syncBatchRunHighlight() {
         if (!this.isImageBatch?.() || !this.batchList) return;
         const runningIdx = this._runHighlightSeg;
-        this.batchList.querySelectorAll(".bd-batch-card").forEach((card) => {
+        this.batchList.querySelectorAll(".dbzh3bd-batch-card").forEach((card) => {
             const i = parseInt(card.dataset.batchIndex, 10);
             card.classList.toggle("running", Number.isFinite(i) && i === runningIdx);
         });
-        this.batchPicker?.querySelectorAll?.(".bd-batch-pick").forEach((chip) => {
+        this.batchPicker?.querySelectorAll?.(".dbzh3bd-batch-pick").forEach((chip) => {
             const i = parseInt(chip.dataset.batchIndex, 10);
             chip.classList.toggle("running", Number.isFinite(i) && i === runningIdx);
         });
@@ -2945,208 +2946,208 @@ class MiniMaxH3DirectorEditor {
 
     buildDOM() {
         this.root = document.createElement("div");
-        this.root.className = "bd-wrap";
+        this.root.className = "dbzh3bd-wrap";
         this.root.innerHTML = `<style>${STYLES}</style>`;
 
         const toolbarWrap = document.createElement("div");
-        toolbarWrap.className = "bd-toolbar-wrap";
+        toolbarWrap.className = "dbzh3bd-toolbar-wrap";
         toolbarWrap.innerHTML = `
-            <div class="bd-toolbar">
-                <div class="bd-actions">
-                    <button type="button" class="bd-btn bd-btn-primary hidden" data-a="r2v-add-group" data-i18n="toolbar.addRefGroup" data-i18n-title="tooltip.addRefGroup">添加素材组</button>
-                    <div class="bd-menu" data-r="video-menu">
-                        <button type="button" class="bd-btn bd-btn-primary" data-a="video" data-i18n="toolbar.uploadVideo">上传视频</button><button type="button" class="bd-btn bd-btn-primary bd-menu-caret" data-a="video-menu" aria-haspopup="true" data-i18n-title="tooltip.videoMenu">▾</button>
-                        <div class="bd-menu-list hidden" data-r="video-menu-list">
-                            <button type="button" class="bd-btn" data-a="video-existing" data-i18n="mediaPicker.pickExistingVideo" data-i18n-title="mediaPicker.pickExistingHint">选已有视频</button>
-                            <button type="button" class="bd-btn" data-a="video-append" data-i18n="toolbar.appendVideo" data-i18n-title="tooltip.appendVideo">追加视频</button>
+            <div class="dbzh3bd-toolbar">
+                <div class="dbzh3bd-actions">
+                    <button type="button" class="dbzh3bd-btn dbzh3bd-btn-primary hidden" data-a="r2v-add-group" data-i18n="toolbar.addRefGroup" data-i18n-title="tooltip.addRefGroup">添加素材组</button>
+                    <div class="dbzh3bd-menu" data-r="video-menu">
+                        <button type="button" class="dbzh3bd-btn dbzh3bd-btn-primary" data-a="video" data-i18n="toolbar.uploadVideo">上传视频</button><button type="button" class="dbzh3bd-btn dbzh3bd-btn-primary dbzh3bd-menu-caret" data-a="video-menu" aria-haspopup="true" data-i18n-title="tooltip.videoMenu">▾</button>
+                        <div class="dbzh3bd-menu-list hidden" data-r="video-menu-list">
+                            <button type="button" class="dbzh3bd-btn" data-a="video-existing" data-i18n="mediaPicker.pickExistingVideo" data-i18n-title="mediaPicker.pickExistingHint">选已有视频</button>
+                            <button type="button" class="dbzh3bd-btn" data-a="video-append" data-i18n="toolbar.appendVideo" data-i18n-title="tooltip.appendVideo">追加视频</button>
                         </div>
                     </div>
-                    <button type="button" class="bd-btn" data-a="split" data-i18n="toolbar.split">+ 分割</button>
-                    <div class="bd-equal-host" data-r="equal-host">
-                        <button type="button" class="bd-btn" data-a="equal" data-i18n="toolbar.equalSplit" data-i18n-title="tooltip.equalSplitN">均分</button>
-                        <div class="bd-equal-pop hidden" data-r="equal-pop">
+                    <button type="button" class="dbzh3bd-btn" data-a="split" data-i18n="toolbar.split">+ 分割</button>
+                    <div class="dbzh3bd-equal-host" data-r="equal-host">
+                        <button type="button" class="dbzh3bd-btn" data-a="equal" data-i18n="toolbar.equalSplit" data-i18n-title="tooltip.equalSplitN">均分</button>
+                        <div class="dbzh3bd-equal-pop hidden" data-r="equal-pop">
                             <label data-i18n="toolbar.equalSplitCount">份数</label>
-                            <input type="number" class="bd-num" data-r="equal-n" min="2" max="64" value="2" style="width:56px" data-i18n-title="tooltip.equalSplitN">
-                            <button type="button" class="bd-btn bd-btn-primary" data-a="equal-confirm" data-i18n="toolbar.equalSplitConfirm">确认均分</button>
+                            <input type="number" class="dbzh3bd-num" data-r="equal-n" min="2" max="64" value="2" style="width:56px" data-i18n-title="tooltip.equalSplitN">
+                            <button type="button" class="dbzh3bd-btn dbzh3bd-btn-primary" data-a="equal-confirm" data-i18n="toolbar.equalSplitConfirm">确认均分</button>
                         </div>
                     </div>
-                    <button type="button" class="bd-btn" data-a="smart-split" data-i18n="toolbar.smartSplit" data-i18n-title="tooltip.smartSplit">智能分割</button>
-                    <button type="button" class="bd-btn bd-btn-danger" data-a="del" data-i18n="toolbar.deleteSegment" data-i18n-title="tooltip.deleteSegment">删除片段</button>
-                    <div class="bd-mode">
+                    <button type="button" class="dbzh3bd-btn" data-a="smart-split" data-i18n="toolbar.smartSplit" data-i18n-title="tooltip.smartSplit">智能分割</button>
+                    <button type="button" class="dbzh3bd-btn dbzh3bd-btn-danger" data-a="del" data-i18n="toolbar.deleteSegment" data-i18n-title="tooltip.deleteSegment">删除片段</button>
+                    <div class="dbzh3bd-mode">
                         <button type="button" data-a="mode-global" class="active" data-i18n="toolbar.modeGlobal">全局模式</button>
                         <button type="button" data-a="mode-segment" data-i18n="toolbar.modeSegment">分段模式</button>
                     </div>
-                    <button type="button" class="bd-btn" data-a="run-select-toggle" data-i18n="toolbar.runSelect" data-i18n-title="tooltip.runSelect">选择运行</button>
-                    <label class="bd-run-select-all-wrap hidden" data-r="run-select-all-wrap" data-i18n-title="tooltip.runSelectAll">
+                    <button type="button" class="dbzh3bd-btn" data-a="run-select-toggle" data-i18n="toolbar.runSelect" data-i18n-title="tooltip.runSelect">选择运行</button>
+                    <label class="dbzh3bd-run-select-all-wrap hidden" data-r="run-select-all-wrap" data-i18n-title="tooltip.runSelectAll">
                         <input type="checkbox" data-r="run-select-all-cb">
                         <span data-i18n="toolbar.selectAll">全选</span>
                     </label>
-                    <select class="bd-select" data-r="global-task" title="task_type"></select>
-                    <span class="bd-remake-task hidden" data-r="remake-task">
+                    <select class="dbzh3bd-select" data-r="global-task" title="task_type"></select>
+                    <span class="dbzh3bd-remake-task hidden" data-r="remake-task">
                         <label data-i18n-title="tooltip.remake">
                             <input type="checkbox" data-r="remake-enabled">
                             <span data-i18n="output.remake.label">Viggle Remake</span>
                         </label>
-                        <select class="bd-select hidden" data-r="remake-mode" data-i18n-title="tooltip.remakeMode">
+                        <select class="dbzh3bd-select hidden" data-r="remake-mode" data-i18n-title="tooltip.remakeMode">
                             <option value="edit" data-i18n="output.remake.edit">编辑</option>
                             <option value="swap" data-i18n="output.remake.swap">换人</option>
                         </select>
                     </span>
-                    <span class="bd-video-tag" data-r="video-name" data-i18n="toolbar.noVideo">未上传视频</span>
+                    <span class="dbzh3bd-video-tag" data-r="video-name" data-i18n="toolbar.noVideo">未上传视频</span>
                 </div>
-                <div class="bd-right">
-                    <div class="bd-tl-zoom" data-r="tl-zoom">
-                        <button type="button" class="bd-btn bd-btn-zoom" data-a="zoom-toggle" data-i18n="toolbar.timelineZoom" data-i18n-title="toolbar.timelineZoomTitle">放大</button>
-                        <input type="range" class="bd-tl-zoom-slider hidden" data-r="zoom" min="1" max="10" step="any" value="1" data-i18n-title="tooltip.timelineZoom">
+                <div class="dbzh3bd-right">
+                    <div class="dbzh3bd-tl-zoom" data-r="tl-zoom">
+                        <button type="button" class="dbzh3bd-btn dbzh3bd-btn-zoom" data-a="zoom-toggle" data-i18n="toolbar.timelineZoom" data-i18n-title="toolbar.timelineZoomTitle">放大</button>
+                        <input type="range" class="dbzh3bd-tl-zoom-slider hidden" data-r="zoom" min="1" max="10" step="any" value="1" data-i18n-title="tooltip.timelineZoom">
                     </div>
-                    <button type="button" class="bd-btn" data-a="pack-import" data-i18n="toolbar.importPack" data-i18n-title="tooltip.importPack">导入导演包</button>
-                    <button type="button" class="bd-btn" data-a="pack-export" data-i18n="toolbar.exportPack" data-i18n-title="tooltip.exportPack">导出导演包</button>
-                    <button type="button" class="bd-btn" data-a="lang-toggle" data-i18n="toolbar.langToggle" data-i18n-title="toolbar.langToggleTitle">EN</button>
-                    <div class="bd-bounds" data-r="bounds">起点: 0.00 | 终点: -</div>
-                    <div class="bd-timecode" data-r="timecode">0.00s</div>
+                    <button type="button" class="dbzh3bd-btn" data-a="pack-import" data-i18n="toolbar.importPack" data-i18n-title="tooltip.importPack">导入导演包</button>
+                    <button type="button" class="dbzh3bd-btn" data-a="pack-export" data-i18n="toolbar.exportPack" data-i18n-title="tooltip.exportPack">导出导演包</button>
+                    <button type="button" class="dbzh3bd-btn" data-a="lang-toggle" data-i18n="toolbar.langToggle" data-i18n-title="toolbar.langToggleTitle">EN</button>
+                    <div class="dbzh3bd-bounds" data-r="bounds">起点: 0.00 | 终点: -</div>
+                    <div class="dbzh3bd-timecode" data-r="timecode">0.00s</div>
                 </div>
             </div>
-            <div class="bd-smart-split-msg hidden" data-r="smart-split-msg" role="status"></div>
-            <div class="bd-external-groups-msg hidden" data-r="external-groups-msg" role="status"></div>`;
+            <div class="dbzh3bd-smart-split-msg hidden" data-r="smart-split-msg" role="status"></div>
+            <div class="dbzh3bd-external-groups-msg hidden" data-r="external-groups-msg" role="status"></div>`;
         this.root.appendChild(toolbarWrap);
         this.smartSplitMsgEl = toolbarWrap.querySelector('[data-r="smart-split-msg"]');
         this.externalGroupsMsgEl = toolbarWrap.querySelector('[data-r="external-groups-msg"]');
         this.langToggleBtn = toolbarWrap.querySelector('[data-a="lang-toggle"]');
 
         this.mainBody = document.createElement("div");
-        this.mainBody.className = "bd-main";
+        this.mainBody.className = "dbzh3bd-main";
         this.root.appendChild(this.mainBody);
 
         const stage = document.createElement("div");
-        stage.className = "bd-stage hidden";
+        stage.className = "dbzh3bd-stage hidden";
         stage.setAttribute("data-r", "video-stage");
         stage.innerHTML = `
-            <video class="bd-stage-video hidden" data-r="stage-video" muted playsinline preload="auto"></video>
-            <img class="bd-stage-img hidden" data-r="stage-img" alt="">
-            <div class="bd-stage-empty" data-r="stage-empty" data-i18n="stage.empty">上传视频后可在此预览播放</div>
-            <div class="bd-stage-badge hidden" data-r="stage-badge"></div>`;
+            <video class="dbzh3bd-stage-video hidden" data-r="stage-video" muted playsinline preload="auto"></video>
+            <img class="dbzh3bd-stage-img hidden" data-r="stage-img" alt="">
+            <div class="dbzh3bd-stage-empty" data-r="stage-empty" data-i18n="stage.empty">上传视频后可在此预览播放</div>
+            <div class="dbzh3bd-stage-badge hidden" data-r="stage-badge"></div>`;
         this.mainBody.appendChild(stage);
 
         // Playback bar sits between video stage and timeline edit area.
         const controls = document.createElement("div");
-        controls.className = "bd-controls";
+        controls.className = "dbzh3bd-controls";
         controls.innerHTML = `
-            <div class="bd-player">
-                <button type="button" class="bd-icon-btn" data-a="play" data-i18n-title="player.playPause">▶</button>
-                <button type="button" class="bd-icon-btn" data-a="loop" data-i18n-title="player.loopOn">⟳</button>
-                <button type="button" class="bd-icon-btn" data-a="frame-prev" data-i18n-title="player.framePrev">‹</button>
-                <button type="button" class="bd-icon-btn" data-a="frame-next" data-i18n-title="player.frameNext">›</button>
-                <span class="bd-frame-jump" data-i18n-title="player.frameJump">
+            <div class="dbzh3bd-player">
+                <button type="button" class="dbzh3bd-icon-btn" data-a="play" data-i18n-title="player.playPause">▶</button>
+                <button type="button" class="dbzh3bd-icon-btn" data-a="loop" data-i18n-title="player.loopOn">⟳</button>
+                <button type="button" class="dbzh3bd-icon-btn" data-a="frame-prev" data-i18n-title="player.framePrev">‹</button>
+                <button type="button" class="dbzh3bd-icon-btn" data-a="frame-next" data-i18n-title="player.frameNext">›</button>
+                <span class="dbzh3bd-frame-jump" data-i18n-title="player.frameJump">
                     <span data-i18n="player.frame">帧</span>
-                    <input type="number" class="bd-frame-input" data-r="frame-input" min="1" step="1" value="1">
+                    <input type="number" class="dbzh3bd-frame-input" data-r="frame-input" min="1" step="1" value="1">
                     <span>/</span>
-                    <span class="bd-frame-total" data-r="frame-total">0</span>
+                    <span class="dbzh3bd-frame-total" data-r="frame-total">0</span>
                 </span>
-                <div class="bd-timecode" data-r="player-timecode">0.00 / 0.00</div>
-                <input type="range" class="bd-seek" data-r="seek" min="0" value="0" step="1">
+                <div class="dbzh3bd-timecode" data-r="player-timecode">0.00 / 0.00</div>
+                <input type="range" class="dbzh3bd-seek" data-r="seek" min="0" value="0" step="1">
             </div>`;
         this.mainBody.appendChild(controls);
 
         // Appears above the timeline when a split point is selected.
         const splitEditBar = document.createElement("div");
-        splitEditBar.className = "bd-split-edit-bar hidden";
+        splitEditBar.className = "dbzh3bd-split-edit-bar hidden";
         splitEditBar.setAttribute("data-r", "split-edit-bar");
         splitEditBar.innerHTML = `
-            <span class="bd-split-edit-hint" data-r="split-edit-hint" data-i18n="split.selectedHint">已选中分割点</span>
-            <button type="button" class="bd-btn bd-btn-del-split" data-a="del-split" data-i18n="toolbar.deleteSplitPoint" data-i18n-title="tooltip.deleteSplitPoint">删除分割点</button>`;
+            <span class="dbzh3bd-split-edit-hint" data-r="split-edit-hint" data-i18n="split.selectedHint">已选中分割点</span>
+            <button type="button" class="dbzh3bd-btn dbzh3bd-btn-del-split" data-a="del-split" data-i18n="toolbar.deleteSplitPoint" data-i18n-title="tooltip.deleteSplitPoint">删除分割点</button>`;
         this.mainBody.appendChild(splitEditBar);
         this.splitEditBarEl = splitEditBar;
         this.splitEditHintEl = splitEditBar.querySelector('[data-r="split-edit-hint"]');
 
         this.viewport = document.createElement("div");
-        this.viewport.className = "bd-viewport";
+        this.viewport.className = "dbzh3bd-viewport";
         this.canvas = document.createElement("canvas");
-        this.canvas.className = "bd-canvas";
+        this.canvas.className = "dbzh3bd-canvas";
         this.viewport.appendChild(this.canvas);
         this.mainBody.appendChild(this.viewport);
         this.ctx = this.canvas.getContext("2d");
 
         const outputBar = document.createElement("div");
-        outputBar.className = "bd-output";
+        outputBar.className = "dbzh3bd-output";
         outputBar.innerHTML = `
-            <span class="bd-fl2v-total-wrap hidden" data-r="fl2v-total-wrap" data-i18n-title="tooltip.fl2vTotalDuration">
+            <span class="dbzh3bd-fl2v-total-wrap hidden" data-r="fl2v-total-wrap" data-i18n-title="tooltip.fl2vTotalDuration">
                 <label data-i18n="output.totalDurationSec">总时长（秒）</label>
-                <input type="number" class="bd-num" data-r="fl2v-total" min="1" max="99999" step="0.1" value="5" style="width:64px" disabled data-i18n-title="tooltip.fl2vTotalInput">
+                <input type="number" class="dbzh3bd-num" data-r="fl2v-total" min="1" max="99999" step="0.1" value="5" style="width:64px" disabled data-i18n-title="tooltip.fl2vTotalInput">
             </span>
             <label data-i18n="output.resolution">输出分辨率</label>
-            <select class="bd-select" data-r="out-aspect" data-i18n-title="tooltip.aspectRatio" style="max-width:200px">
+            <select class="dbzh3bd-select" data-r="out-aspect" data-i18n-title="tooltip.aspectRatio" style="max-width:200px">
                 ${RESOLUTION_ASPECTS.map(([label]) => `<option value="${label}"${label === DEFAULT_ASPECT_RATIO ? " selected" : ""}>${aspectDisplayLabel(label)}</option>`).join("")}
                 <option value="${CUSTOM_ASPECT_RATIO}">${aspectDisplayLabel(CUSTOM_ASPECT_RATIO)}</option>
             </select>
-            <span class="bd-out-mp-wrap" data-r="out-mp-wrap" data-i18n-title="tooltip.megapixels">
+            <span class="dbzh3bd-out-mp-wrap" data-r="out-mp-wrap" data-i18n-title="tooltip.megapixels">
                 <label data-i18n="output.megapixels">百万像素</label>
-                <input type="number" class="bd-num" data-r="out-mp" min="0.1" max="16" step="0.1" value="${DEFAULT_MEGAPIXELS}" style="width:56px">
+                <input type="number" class="dbzh3bd-num" data-r="out-mp" min="0.1" max="16" step="0.1" value="${DEFAULT_MEGAPIXELS}" style="width:56px">
             </span>
-            <span class="bd-out-long hidden" data-r="out-long-wrap">
+            <span class="dbzh3bd-out-long hidden" data-r="out-long-wrap">
                 <label data-i18n="output.longEdge">最长边</label>
-                <input type="number" class="bd-num" data-r="out-long" min="32" max="8192" step="1" value="864" style="width:56px" data-i18n-title="tooltip.longEdge">
+                <input type="number" class="dbzh3bd-num" data-r="out-long" min="32" max="8192" step="1" value="864" style="width:56px" data-i18n-title="tooltip.longEdge">
             </span>
-            <span class="bd-out-fixed hidden" data-r="out-fixed-wrap" data-i18n-title="tooltip.customWH">
+            <span class="dbzh3bd-out-fixed hidden" data-r="out-fixed-wrap" data-i18n-title="tooltip.customWH">
                 <label data-i18n="output.width">宽</label>
-                <input type="number" class="bd-num" data-r="out-w" min="32" max="8192" step="32" value="864" style="width:56px">
+                <input type="number" class="dbzh3bd-num" data-r="out-w" min="32" max="8192" step="32" value="864" style="width:56px">
                 <label data-i18n="output.height">高</label>
-                <input type="number" class="bd-num" data-r="out-h" min="32" max="8192" step="32" value="480" style="width:56px">
+                <input type="number" class="dbzh3bd-num" data-r="out-h" min="32" max="8192" step="32" value="480" style="width:56px">
             </span>
-            <select class="bd-select hidden" data-r="out-mode" data-i18n-title="tooltip.outputMode">
+            <select class="dbzh3bd-select hidden" data-r="out-mode" data-i18n-title="tooltip.outputMode">
                 <option value="long_edge" data-i18n="output.mode.longEdge">最长边缩放</option>
                 <option value="fixed" data-i18n="output.mode.fixed">固定宽高</option>
             </select>
             <label data-i18n="output.fpsLabel" data-i18n-title="tooltip.fps">帧率</label>
-            <input type="number" class="bd-num" data-r="timeline-fps" min="1" max="240" step="0.01" value="24" style="width:64px" data-i18n-title="tooltip.timelineFps">
-            <span class="bd-out-audio-wrap hidden" data-r="out-audio-wrap" data-i18n-title="tooltip.audioMode">
+            <input type="number" class="dbzh3bd-num" data-r="timeline-fps" min="1" max="240" step="0.01" value="24" style="width:64px" data-i18n-title="tooltip.timelineFps">
+            <span class="dbzh3bd-out-audio-wrap hidden" data-r="out-audio-wrap" data-i18n-title="tooltip.audioMode">
                 <label data-i18n="output.audio.label">声音</label>
-                <select class="bd-select" data-r="out-audio-mode" style="max-width:120px">
+                <select class="dbzh3bd-select" data-r="out-audio-mode" style="max-width:120px">
                     <option value="generate" data-i18n="output.audio.generate">生成声音</option>
                     <option value="source" data-i18n="output.audio.source">使用原声</option>
                     <option value="mute" data-i18n="output.audio.mute">静音</option>
                 </select>
             </span>
-            <span class="bd-out-source-wrap hidden" data-r="out-source-wrap" data-i18n-title="widget.tooltip.exportSourceImages">
+            <span class="dbzh3bd-out-source-wrap hidden" data-r="out-source-wrap" data-i18n-title="widget.tooltip.exportSourceImages">
                 <label>
                     <input type="checkbox" data-r="out-export-source">
                     <span data-i18n="output.exportSourceImages">输出原片</span>
                 </label>
             </span>
-            <span class="bd-out-preface-wrap" data-r="out-preface-wrap" data-i18n-title="widget.tooltip.exportPreFaceRefine">
+            <span class="dbzh3bd-out-preface-wrap" data-r="out-preface-wrap" data-i18n-title="widget.tooltip.exportPreFaceRefine">
                 <label>
                     <input type="checkbox" data-r="out-export-preface">
                     <span data-i18n="output.exportPreFaceRefine">输出修脸前</span>
                 </label>
             </span>
-            <span class="bd-meta" data-r="out-preview">—</span>
-            <span class="bd-meta hidden" data-r="out-hint"></span>
+            <span class="dbzh3bd-meta" data-r="out-preview">—</span>
+            <span class="dbzh3bd-meta hidden" data-r="out-hint"></span>
             <label data-i18n="output.exportMode.label" data-i18n-title="tooltip.exportMode">导出方式</label>
-            <select class="bd-select" data-r="out-export-mode" data-i18n-title="tooltip.exportMode">
+            <select class="dbzh3bd-select" data-r="out-export-mode" data-i18n-title="tooltip.exportMode">
                 <option value="all" data-i18n="output.exportMode.all">全部导出</option>
                 <option value="segments" data-i18n="output.exportMode.segments">分段导出</option>
             </select>
             <span class="hidden" data-r="out-max-frames-wrap" hidden aria-hidden="true">
                 <label data-i18n="output.maxFrames">最大帧数</label>
-                <input type="number" class="bd-num" data-r="out-max-frames" min="0" max="999999" step="1" value="0" style="width:64px">
+                <input type="number" class="dbzh3bd-num" data-r="out-max-frames" min="0" max="999999" step="1" value="0" style="width:64px">
             </span>
-            <span class="bd-continuous-ref hidden" data-r="segment-continuity-wrap" hidden aria-hidden="true" title="">
+            <span class="dbzh3bd-continuous-ref hidden" data-r="segment-continuity-wrap" hidden aria-hidden="true" title="">
                 <label><input type="checkbox" data-r="segment-continuity-cb"><span data-i18n="output.segmentContinuity">段间引导</span></label>
-                <span class="bd-meta" data-i18n="output.continuityOverlap">上下文帧数</span>
-                <select class="bd-num" data-r="segment-continuity-overlap" style="width:64px">
+                <span class="dbzh3bd-meta" data-i18n="output.continuityOverlap">上下文帧数</span>
+                <select class="dbzh3bd-num" data-r="segment-continuity-overlap" style="width:64px">
                     <option value="5">5</option>
                     <option value="22" selected>22</option>
                     <option value="39">39</option>
                     <option value="56">56</option>
                 </select>
                 <span data-r="segment-continuity-mode-wrap" hidden>
-                    <span class="bd-meta" data-i18n="output.continuityMode">引导方式</span>
-                    <select class="bd-num" data-r="segment-continuity-mode" style="width:96px" data-i18n-title="tooltip.continuityMode">
+                    <span class="dbzh3bd-meta" data-i18n="output.continuityMode">引导方式</span>
+                    <select class="dbzh3bd-num" data-r="segment-continuity-mode" style="width:96px" data-i18n-title="tooltip.continuityMode">
                         <option value="guide" data-i18n="output.continuityMode.guide">引导</option>
                         <option value="continue" data-i18n="output.continuityMode.continue">引导+重绘</option>
                     </select>
                     <span data-r="segment-continuity-redraw-wrap" hidden>
-                        <span class="bd-meta" data-i18n="output.continuityRedraw">重绘幅度</span>
-                        <input type="number" class="bd-num" data-r="segment-continuity-redraw" min="0" max="0.95" step="0.05" value="0.10" style="width:56px" data-i18n-title="tooltip.continuityRedraw">
+                        <span class="dbzh3bd-meta" data-i18n="output.continuityRedraw">重绘幅度</span>
+                        <input type="number" class="dbzh3bd-num" data-r="segment-continuity-redraw" min="0" max="0.95" step="0.05" value="0.10" style="width:56px" data-i18n-title="tooltip.continuityRedraw">
                     </span>
                 </span>
                 <label data-r="segment-continuity-keep-tail-wrap" hidden data-i18n-title="tooltip.continuityKeepTail">
@@ -3154,22 +3155,22 @@ class MiniMaxH3DirectorEditor {
                     <span data-i18n="output.continuityKeepTail">保完整</span>
                 </label>
             </span>
-            <button type="button" class="bd-btn bd-btn-live-preview" data-a="live-tae-preview" data-i18n="toolbar.liveTaePreview" data-i18n-title="tooltip.liveTaePreview">实时预览</button>`;
+            <button type="button" class="dbzh3bd-btn dbzh3bd-btn-live-preview" data-a="live-tae-preview" data-i18n="toolbar.liveTaePreview" data-i18n-title="tooltip.liveTaePreview">实时预览</button>`;
         this.mainBody.appendChild(outputBar);
         this.outputBarEl = outputBar;
 
         const liveSample = document.createElement("div");
-        liveSample.className = "bd-live-sample hidden";
+        liveSample.className = "dbzh3bd-live-sample hidden";
         liveSample.setAttribute("data-r", "live-sample");
         liveSample.innerHTML = `
-            <div class="bd-live-sample-head">
+            <div class="dbzh3bd-live-sample-head">
                 <b data-i18n="liveSample.title">采样预览</b>
-                <span class="bd-meta" data-r="live-sample-meta" data-i18n="liveSample.idleHint">开启后，采样过程中显示实时画面</span>
+                <span class="dbzh3bd-meta" data-r="live-sample-meta" data-i18n="liveSample.idleHint">开启后，采样过程中显示实时画面</span>
             </div>
-            <div class="bd-live-sample-body">
+            <div class="dbzh3bd-live-sample-body">
                 <img class="hidden" data-r="live-sample-img" alt="live preview">
-                <div class="bd-live-sample-empty" data-r="live-sample-empty" data-i18n="liveSample.waiting">等待采样…</div>
-                <div class="bd-live-sample-badge hidden" data-r="live-sample-badge"></div>
+                <div class="dbzh3bd-live-sample-empty" data-r="live-sample-empty" data-i18n="liveSample.waiting">等待采样…</div>
+                <div class="dbzh3bd-live-sample-badge hidden" data-r="live-sample-badge"></div>
             </div>`;
         this.mainBody.appendChild(liveSample);
         this.liveSampleEl = liveSample;
@@ -3180,107 +3181,107 @@ class MiniMaxH3DirectorEditor {
         this._liveSampleHost = "main";
 
         const bottom = document.createElement("div");
-        bottom.className = "bd-split";
+        bottom.className = "dbzh3bd-split";
         bottom.innerHTML = `
-            <div class="bd-batch-toolbar bd-video-group-bar hidden" data-r="video-group-bar">
-                <button type="button" class="bd-btn" data-a="video-group-prev" data-i18n="toolbar.prevGroup" data-i18n-title="tooltip.prevGroup">上一组</button>
-                <button type="button" class="bd-btn" data-a="video-group-next" data-i18n="toolbar.nextGroup" data-i18n-title="tooltip.nextGroup">下一组</button>
-                <button type="button" class="bd-btn" data-a="video-duplicate" data-i18n="toolbar.duplicateGroup" data-i18n-title="tooltip.duplicateGroup">复制当前分组</button>
-                <button type="button" class="bd-btn bd-btn-danger" data-a="video-del" data-i18n="toolbar.deleteCurrentGroup" data-i18n-title="tooltip.deleteCurrentGroup">删除当前分组</button>
+            <div class="dbzh3bd-batch-toolbar dbzh3bd-video-group-bar hidden" data-r="video-group-bar">
+                <button type="button" class="dbzh3bd-btn" data-a="video-group-prev" data-i18n="toolbar.prevGroup" data-i18n-title="tooltip.prevGroup">上一组</button>
+                <button type="button" class="dbzh3bd-btn" data-a="video-group-next" data-i18n="toolbar.nextGroup" data-i18n-title="tooltip.nextGroup">下一组</button>
+                <button type="button" class="dbzh3bd-btn" data-a="video-duplicate" data-i18n="toolbar.duplicateGroup" data-i18n-title="tooltip.duplicateGroup">复制当前分组</button>
+                <button type="button" class="dbzh3bd-btn dbzh3bd-btn-danger" data-a="video-del" data-i18n="toolbar.deleteCurrentGroup" data-i18n-title="tooltip.deleteCurrentGroup">删除当前分组</button>
             </div>
-            <div class="bd-panel" data-r="global-panel">
-                <div class="bd-r2v-common-head" data-r="r2v-common-head">
-                    <div class="bd-r2v-common-titles">
+            <div class="dbzh3bd-panel" data-r="global-panel">
+                <div class="dbzh3bd-r2v-common-head" data-r="r2v-common-head">
+                    <div class="dbzh3bd-r2v-common-titles">
                         <b data-r="global-panel-title" data-i18n="panel.globalPromptAndRefs">全局提示词 & 参考图 (图片1–9)</b>
                     </div>
                 </div>
-                <div class="bd-r2v-common-body" data-r="r2v-common-body">
-                    <div class="bd-meta bd-r2v-common-hint hidden" data-r="r2v-common-hint" data-i18n="panel.r2vCommonHint">公共参考图/视频/音频供各组读取；公共提示词会与每组提示词拼接成完整提示词。同槽位以组内素材优先。</div>
-                    <div class="bd-mixed-stack hidden" data-r="mixed-stack">
-                        <div class="bd-mixed-sec off" data-r="mixed-t2v-sec">
-                            <div class="bd-mixed-sec-head">
-                                <span class="bd-mixed-sec-tag">t2v</span>
-                                <span class="bd-mixed-sec-note" data-r="mixed-t2v-note" data-i18n="panel.mixedT2vNote">只拼在 t2v 组前面</span>
-                                <button type="button" class="bd-btn bd-r2v-common-toggle bd-mixed-sec-toggle" data-r="mixed-t2v-toggle" data-i18n="panel.mixedSecEnable">启用</button>
+                <div class="dbzh3bd-r2v-common-body" data-r="r2v-common-body">
+                    <div class="dbzh3bd-meta dbzh3bd-r2v-common-hint hidden" data-r="r2v-common-hint" data-i18n="panel.r2vCommonHint">公共参考图/视频/音频供各组读取；公共提示词会与每组提示词拼接成完整提示词。同槽位以组内素材优先。</div>
+                    <div class="dbzh3bd-mixed-stack hidden" data-r="mixed-stack">
+                        <div class="dbzh3bd-mixed-sec off" data-r="mixed-t2v-sec">
+                            <div class="dbzh3bd-mixed-sec-head">
+                                <span class="dbzh3bd-mixed-sec-tag">t2v</span>
+                                <span class="dbzh3bd-mixed-sec-note" data-r="mixed-t2v-note" data-i18n="panel.mixedT2vNote">只拼在 t2v 组前面</span>
+                                <button type="button" class="dbzh3bd-btn dbzh3bd-r2v-common-toggle dbzh3bd-mixed-sec-toggle" data-r="mixed-t2v-toggle" data-i18n="panel.mixedSecEnable">启用</button>
                             </div>
-                            <div class="bd-mixed-sec-body" data-r="mixed-t2v-body">
-                                <textarea class="bd-prompt" data-r="mixed-t2v-prompt" data-i18n-placeholder="placeholder.mixedT2vCommonPrompt" placeholder=""></textarea>
+                            <div class="dbzh3bd-mixed-sec-body" data-r="mixed-t2v-body">
+                                <textarea class="dbzh3bd-prompt" data-r="mixed-t2v-prompt" data-i18n-placeholder="placeholder.mixedT2vCommonPrompt" placeholder=""></textarea>
                             </div>
                         </div>
-                        <div class="bd-mixed-sec off" data-r="mixed-r2v-sec">
-                            <div class="bd-mixed-sec-head">
-                                <span class="bd-mixed-sec-tag r2v">r2v</span>
-                                <span class="bd-mixed-sec-note" data-i18n="panel.mixedR2vNote">提示词和参考素材只进 r2v 组</span>
-                                <button type="button" class="bd-btn bd-r2v-common-toggle bd-mixed-sec-toggle" data-r="mixed-r2v-toggle" data-i18n="panel.mixedSecEnable">启用</button>
+                        <div class="dbzh3bd-mixed-sec off" data-r="mixed-r2v-sec">
+                            <div class="dbzh3bd-mixed-sec-head">
+                                <span class="dbzh3bd-mixed-sec-tag r2v">r2v</span>
+                                <span class="dbzh3bd-mixed-sec-note" data-i18n="panel.mixedR2vNote">提示词和参考素材只进 r2v 组</span>
+                                <button type="button" class="dbzh3bd-btn dbzh3bd-r2v-common-toggle dbzh3bd-mixed-sec-toggle" data-r="mixed-r2v-toggle" data-i18n="panel.mixedSecEnable">启用</button>
                             </div>
                         </div>
                     </div>
-                    <div class="bd-prompt-layout" data-r="global-prompt-layout">
-                        <div class="bd-refs-col" data-r="global-refs-col">
-                            <div class="bd-refs-images-wrap" data-r="global-refs-images-wrap">
-                                <div class="bd-r2v-section-head" data-r="global-refs-head">
-                                    <span class="bd-label bd-r2v-section-title" data-r="global-refs-label" data-i18n="panel.refImages">参考图 (图片1–9)</span>
-                                    <span class="bd-r2v-section-actions">
-                                        <button type="button" class="bd-r2v-pick-existing" data-r="global-refs-pick" data-i18n="mediaPicker.pickExisting" data-i18n-title="mediaPicker.pickExistingHint">选已有</button>
-                                        <span class="bd-r2v-section-count" data-r="global-refs-count"></span>
+                    <div class="dbzh3bd-prompt-layout" data-r="global-prompt-layout">
+                        <div class="dbzh3bd-refs-col" data-r="global-refs-col">
+                            <div class="dbzh3bd-refs-images-wrap" data-r="global-refs-images-wrap">
+                                <div class="dbzh3bd-r2v-section-head" data-r="global-refs-head">
+                                    <span class="dbzh3bd-label dbzh3bd-r2v-section-title" data-r="global-refs-label" data-i18n="panel.refImages">参考图 (图片1–9)</span>
+                                    <span class="dbzh3bd-r2v-section-actions">
+                                        <button type="button" class="dbzh3bd-r2v-pick-existing" data-r="global-refs-pick" data-i18n="mediaPicker.pickExisting" data-i18n-title="mediaPicker.pickExistingHint">选已有</button>
+                                        <span class="dbzh3bd-r2v-section-count" data-r="global-refs-count"></span>
                                     </span>
                                 </div>
-                                <div class="bd-refs" data-r="global-refs"></div>
+                                <div class="dbzh3bd-refs" data-r="global-refs"></div>
                             </div>
-                            <div class="bd-ref-videos-wrap hidden" data-r="global-ref-videos-wrap">
-                                <div class="bd-r2v-section-head" data-r="global-videos-head">
-                                    <span class="bd-label bd-r2v-section-title" data-i18n="batch.r2v.sectionVideos">参考视频</span>
-                                    <span class="bd-r2v-section-actions">
-                                        <button type="button" class="bd-r2v-pick-existing" data-r="global-videos-pick" data-i18n="mediaPicker.pickExisting" data-i18n-title="mediaPicker.pickExistingHint">选已有</button>
-                                        <span class="bd-r2v-section-count" data-r="global-videos-count"></span>
+                            <div class="dbzh3bd-ref-videos-wrap hidden" data-r="global-ref-videos-wrap">
+                                <div class="dbzh3bd-r2v-section-head" data-r="global-videos-head">
+                                    <span class="dbzh3bd-label dbzh3bd-r2v-section-title" data-i18n="batch.r2v.sectionVideos">参考视频</span>
+                                    <span class="dbzh3bd-r2v-section-actions">
+                                        <button type="button" class="dbzh3bd-r2v-pick-existing" data-r="global-videos-pick" data-i18n="mediaPicker.pickExisting" data-i18n-title="mediaPicker.pickExistingHint">选已有</button>
+                                        <span class="dbzh3bd-r2v-section-count" data-r="global-videos-count"></span>
                                     </span>
                                 </div>
-                                <div class="bd-ref-videos" data-r="global-ref-videos"></div>
+                                <div class="dbzh3bd-ref-videos" data-r="global-ref-videos"></div>
                             </div>
-                            <div class="bd-ref-audios-wrap hidden" data-r="global-ref-audios-wrap">
-                                <div class="bd-r2v-section-head" data-r="global-audios-head">
-                                    <span class="bd-label bd-r2v-section-title" data-i18n="batch.r2v.sectionAudios">参考音频</span>
-                                    <span class="bd-r2v-section-actions">
-                                        <button type="button" class="bd-r2v-pick-existing" data-r="global-audios-pick" data-i18n="mediaPicker.pickExisting" data-i18n-title="mediaPicker.pickExistingHint">选已有</button>
-                                        <span class="bd-r2v-section-count" data-r="global-audios-count"></span>
+                            <div class="dbzh3bd-ref-audios-wrap hidden" data-r="global-ref-audios-wrap">
+                                <div class="dbzh3bd-r2v-section-head" data-r="global-audios-head">
+                                    <span class="dbzh3bd-label dbzh3bd-r2v-section-title" data-i18n="batch.r2v.sectionAudios">参考音频</span>
+                                    <span class="dbzh3bd-r2v-section-actions">
+                                        <button type="button" class="dbzh3bd-r2v-pick-existing" data-r="global-audios-pick" data-i18n="mediaPicker.pickExisting" data-i18n-title="mediaPicker.pickExistingHint">选已有</button>
+                                        <span class="dbzh3bd-r2v-section-count" data-r="global-audios-count"></span>
                                     </span>
                                 </div>
-                                <div class="bd-ref-audios" data-r="global-ref-audios"></div>
+                                <div class="dbzh3bd-ref-audios" data-r="global-ref-audios"></div>
                             </div>
-                            <div class="bd-ref-video-col hidden" data-r="global-ref-video-col">
-                                <span class="bd-label" data-i18n="panel.refVideo">参考视频（植入内容）</span>
-                                <div class="bd-gen-src" data-r="global-ref-video" data-i18n="panel.uploadRefVideo" data-i18n-title="tooltip.uploadRefVideo">点击上传参考视频</div>
-                                <span class="bd-meta bd-ref-video-name" data-r="global-ref-video-name"></span>
-                                <label class="bd-continuous-ref hidden" data-r="continuous-ref-wrap" data-i18n-title="tooltip.continuousRef">
+                            <div class="dbzh3bd-ref-video-col hidden" data-r="global-ref-video-col">
+                                <span class="dbzh3bd-label" data-i18n="panel.refVideo">参考视频（植入内容）</span>
+                                <div class="dbzh3bd-gen-src" data-r="global-ref-video" data-i18n="panel.uploadRefVideo" data-i18n-title="tooltip.uploadRefVideo">点击上传参考视频</div>
+                                <span class="dbzh3bd-meta dbzh3bd-ref-video-name" data-r="global-ref-video-name"></span>
+                                <label class="dbzh3bd-continuous-ref hidden" data-r="continuous-ref-wrap" data-i18n-title="tooltip.continuousRef">
                                     <input type="checkbox" data-r="continuous-ref-cb">
                                     <span data-i18n="panel.continuousRef">连续参考</span>
                                 </label>
                             </div>
-                            <div class="bd-gen-src hidden" data-r="gen-global-img" data-i18n="panel.uploadSourceImage" data-i18n-title="tooltip.uploadSourceImage">点击上传源图片</div>
+                            <div class="dbzh3bd-gen-src hidden" data-r="gen-global-img" data-i18n="panel.uploadSourceImage" data-i18n-title="tooltip.uploadSourceImage">点击上传源图片</div>
                         </div>
-                        <div class="bd-prompt-col">
-                            <span class="bd-label" data-i18n="panel.prompt">提示词</span>
-                            <textarea class="bd-prompt" data-r="global-prompt" data-i18n-placeholder="placeholder.globalPrompt" placeholder=""></textarea>
-                            <textarea class="bd-prompt bd-prompt-negative hidden" data-r="global-negative" hidden aria-hidden="true"></textarea>
+                        <div class="dbzh3bd-prompt-col">
+                            <span class="dbzh3bd-label" data-i18n="panel.prompt">提示词</span>
+                            <textarea class="dbzh3bd-prompt" data-r="global-prompt" data-i18n-placeholder="placeholder.globalPrompt" placeholder=""></textarea>
+                            <textarea class="dbzh3bd-prompt dbzh3bd-prompt-negative hidden" data-r="global-negative" hidden aria-hidden="true"></textarea>
                         </div>
                     </div>
-                    <div class="bd-gen-fc-row hidden" data-r="gen-global-fc-row">
-                        <span class="bd-label" data-i18n="panel.defaultSegmentFrames">默认片段帧数</span>
-                        <input type="number" class="bd-num" data-r="gen-default-fc" min="1" max="${MAX_GEN_FRAMES}" value="124" style="width:72px">
+                    <div class="dbzh3bd-gen-fc-row hidden" data-r="gen-global-fc-row">
+                        <span class="dbzh3bd-label" data-i18n="panel.defaultSegmentFrames">默认片段帧数</span>
+                        <input type="number" class="dbzh3bd-num" data-r="gen-default-fc" min="1" max="${MAX_GEN_FRAMES}" value="124" style="width:72px">
                     </div>
                 </div>
             </div>
-            <div class="bd-panel" data-r="segment-panel" style="display:none">
-                <div class="bd-seg-head">
+            <div class="dbzh3bd-panel" data-r="segment-panel" style="display:none">
+                <div class="dbzh3bd-seg-head">
                     <b data-r="seg-label">片段 1</b>
-                    <label class="bd-seg-continuity hidden" data-r="seg-continuity-from-prev-wrap" hidden>
+                    <label class="dbzh3bd-seg-continuity hidden" data-r="seg-continuity-from-prev-wrap" hidden>
                         <input type="checkbox" data-r="seg-continuity-from-prev">
                         <span data-i18n="batch.continuityFromPrev">引用上段</span>
                     </label>
-                    <div class="bd-meta" data-r="seg-info"></div>
-                    <label class="bd-seg-refsize hidden" data-r="seg-ref-image-size-wrap" hidden data-i18n-title="tooltip.refImageSize">
+                    <div class="dbzh3bd-meta" data-r="seg-info"></div>
+                    <label class="dbzh3bd-seg-refsize hidden" data-r="seg-ref-image-size-wrap" hidden data-i18n-title="tooltip.refImageSize">
                         <span data-i18n="output.refImageSize.label">参考图尺寸</span>
-                        <select class="bd-select" data-r="seg-ref-image-size">
+                        <select class="dbzh3bd-select" data-r="seg-ref-image-size">
                             <option value="match" data-i18n="output.refImageSize.match">match</option>
                             <option value="1024" data-i18n="output.refImageSize.1024">最长边 1024</option>
                             <option value="1280" data-i18n="output.refImageSize.1280">最长边 1280</option>
@@ -3289,44 +3290,44 @@ class MiniMaxH3DirectorEditor {
                         </select>
                     </label>
                 </div>
-                <div class="bd-prompt-layout" data-r="seg-prompt-layout">
-                    <div class="bd-refs-col" data-r="seg-refs-col">
-                        <div class="bd-refs-images-wrap" data-r="seg-refs-images-wrap">
-                            <div class="bd-r2v-section-head" data-r="seg-refs-head">
-                                <span class="bd-label bd-r2v-section-title" data-r="seg-refs-label" data-i18n="panel.segmentRefImages">片段参考图 (图片1–9)</span>
-                                <span class="bd-r2v-section-actions">
-                                    <button type="button" class="bd-r2v-pick-existing" data-r="seg-refs-pick" data-i18n="mediaPicker.pickExisting" data-i18n-title="mediaPicker.pickExistingHint">选已有</button>
-                                    <span class="bd-r2v-section-count" data-r="seg-refs-count"></span>
+                <div class="dbzh3bd-prompt-layout" data-r="seg-prompt-layout">
+                    <div class="dbzh3bd-refs-col" data-r="seg-refs-col">
+                        <div class="dbzh3bd-refs-images-wrap" data-r="seg-refs-images-wrap">
+                            <div class="dbzh3bd-r2v-section-head" data-r="seg-refs-head">
+                                <span class="dbzh3bd-label dbzh3bd-r2v-section-title" data-r="seg-refs-label" data-i18n="panel.segmentRefImages">片段参考图 (图片1–9)</span>
+                                <span class="dbzh3bd-r2v-section-actions">
+                                    <button type="button" class="dbzh3bd-r2v-pick-existing" data-r="seg-refs-pick" data-i18n="mediaPicker.pickExisting" data-i18n-title="mediaPicker.pickExistingHint">选已有</button>
+                                    <span class="dbzh3bd-r2v-section-count" data-r="seg-refs-count"></span>
                                 </span>
                             </div>
-                            <div class="bd-refs" data-r="seg-refs"></div>
+                            <div class="dbzh3bd-refs" data-r="seg-refs"></div>
                         </div>
-                        <div class="bd-ref-audios-wrap hidden" data-r="seg-ref-audios-wrap">
-                            <div class="bd-r2v-section-head" data-r="seg-audios-head">
-                                <span class="bd-label bd-r2v-section-title" data-i18n="batch.r2v.sectionAudios">参考音频</span>
-                                <span class="bd-r2v-section-actions">
-                                    <button type="button" class="bd-r2v-pick-existing" data-r="seg-audios-pick" data-i18n="mediaPicker.pickExisting" data-i18n-title="mediaPicker.pickExistingHint">选已有</button>
-                                    <span class="bd-r2v-section-count" data-r="seg-audios-count"></span>
+                        <div class="dbzh3bd-ref-audios-wrap hidden" data-r="seg-ref-audios-wrap">
+                            <div class="dbzh3bd-r2v-section-head" data-r="seg-audios-head">
+                                <span class="dbzh3bd-label dbzh3bd-r2v-section-title" data-i18n="batch.r2v.sectionAudios">参考音频</span>
+                                <span class="dbzh3bd-r2v-section-actions">
+                                    <button type="button" class="dbzh3bd-r2v-pick-existing" data-r="seg-audios-pick" data-i18n="mediaPicker.pickExisting" data-i18n-title="mediaPicker.pickExistingHint">选已有</button>
+                                    <span class="dbzh3bd-r2v-section-count" data-r="seg-audios-count"></span>
                                 </span>
                             </div>
-                            <div class="bd-ref-audios" data-r="seg-ref-audios"></div>
+                            <div class="dbzh3bd-ref-audios" data-r="seg-ref-audios"></div>
                         </div>
-                        <div class="bd-ref-video-col hidden" data-r="seg-ref-video-col">
-                            <span class="bd-label" data-i18n="panel.segmentRefVideo">片段参考视频（植入内容）</span>
-                            <div class="bd-gen-src" data-r="seg-ref-video" data-i18n="panel.uploadRefVideo" data-i18n-title="tooltip.uploadRefVideo">点击上传参考视频</div>
-                            <span class="bd-meta bd-ref-video-name" data-r="seg-ref-video-name"></span>
+                        <div class="dbzh3bd-ref-video-col hidden" data-r="seg-ref-video-col">
+                            <span class="dbzh3bd-label" data-i18n="panel.segmentRefVideo">片段参考视频（植入内容）</span>
+                            <div class="dbzh3bd-gen-src" data-r="seg-ref-video" data-i18n="panel.uploadRefVideo" data-i18n-title="tooltip.uploadRefVideo">点击上传参考视频</div>
+                            <span class="dbzh3bd-meta dbzh3bd-ref-video-name" data-r="seg-ref-video-name"></span>
                         </div>
-                        <div class="bd-gen-src hidden" data-r="gen-seg-img" data-i18n="panel.uploadSegmentSourceImage" data-i18n-title="tooltip.uploadSourceImage">点击上传源图片</div>
+                        <div class="dbzh3bd-gen-src hidden" data-r="gen-seg-img" data-i18n="panel.uploadSegmentSourceImage" data-i18n-title="tooltip.uploadSourceImage">点击上传源图片</div>
                     </div>
-                    <div class="bd-prompt-col">
-                        <span class="bd-label" data-i18n="panel.prompt">提示词</span>
-                        <textarea class="bd-prompt" data-r="seg-prompt" data-i18n-placeholder="placeholder.segmentPrompt" placeholder=""></textarea>
-                        <textarea class="bd-prompt bd-prompt-negative hidden" data-r="seg-negative" hidden aria-hidden="true"></textarea>
+                    <div class="dbzh3bd-prompt-col">
+                        <span class="dbzh3bd-label" data-i18n="panel.prompt">提示词</span>
+                        <textarea class="dbzh3bd-prompt" data-r="seg-prompt" data-i18n-placeholder="placeholder.segmentPrompt" placeholder=""></textarea>
+                        <textarea class="dbzh3bd-prompt dbzh3bd-prompt-negative hidden" data-r="seg-negative" hidden aria-hidden="true"></textarea>
                     </div>
                 </div>
-                <div class="bd-gen-fc-row hidden" data-r="gen-seg-fc-row">
-                    <span class="bd-label" data-i18n="panel.segmentFrames">片段帧数</span>
-                    <input type="number" class="bd-num" data-r="gen-seg-fc" min="1" max="${MAX_GEN_FRAMES}" value="124" style="width:72px">
+                <div class="dbzh3bd-gen-fc-row hidden" data-r="gen-seg-fc-row">
+                    <span class="dbzh3bd-label" data-i18n="panel.segmentFrames">片段帧数</span>
+                    <input type="number" class="dbzh3bd-num" data-r="gen-seg-fc" min="1" max="${MAX_GEN_FRAMES}" value="124" style="width:72px">
                 </div>
                 ${segmentLoraTemplate()}
             </div>`;
@@ -3350,22 +3351,22 @@ class MiniMaxH3DirectorEditor {
         bindFl2vEvents(this);
 
         const runStatus = document.createElement("div");
-        runStatus.className = "bd-run-status idle";
+        runStatus.className = "dbzh3bd-run-status idle";
         runStatus.dataset.r = "run-status";
         runStatus.innerHTML = `
-            <div class="bd-run-title" data-r="run-title" data-i18n="run.titleIdle">运行状态：待命</div>
-            <div class="bd-run-detail" data-r="run-detail" data-i18n="run.detailIdle">队列执行时将显示当前片段与阶段进度</div>
-            <div class="bd-run-select-bar hidden" data-r="run-select-bar">
+            <div class="dbzh3bd-run-title" data-r="run-title" data-i18n="run.titleIdle">运行状态：待命</div>
+            <div class="dbzh3bd-run-detail" data-r="run-detail" data-i18n="run.detailIdle">队列执行时将显示当前片段与阶段进度</div>
+            <div class="dbzh3bd-run-select-bar hidden" data-r="run-select-bar">
                 <span data-r="run-select-summary" data-i18n="run.summaryAllSegments">将运行全部片段</span>
             </div>
-            <div class="bd-run-bars">
-                <div class="bd-run-bar" data-i18n-title="run.bar.overall"><div class="bd-run-bar-fill" data-r="run-overall" style="width:0%"></div></div>
-                <div class="bd-run-bar bd-run-bar-sub" data-i18n-title="run.bar.phase"><div class="bd-run-bar-fill" data-r="run-phase" style="width:0%"></div></div>
+            <div class="dbzh3bd-run-bars">
+                <div class="dbzh3bd-run-bar" data-i18n-title="run.bar.overall"><div class="dbzh3bd-run-bar-fill" data-r="run-overall" style="width:0%"></div></div>
+                <div class="dbzh3bd-run-bar dbzh3bd-run-bar-sub" data-i18n-title="run.bar.phase"><div class="dbzh3bd-run-bar-fill" data-r="run-phase" style="width:0%"></div></div>
             </div>`;
         this.root.appendChild(runStatus);
 
         if (this.container) {
-            for (const wrap of [...this.container.querySelectorAll(":scope > .bd-wrap")]) {
+            for (const wrap of [...this.container.querySelectorAll(":scope > .dbzh3bd-wrap")]) {
                 wrap.remove();
             }
             this.container.appendChild(this.root);
@@ -3463,7 +3464,7 @@ class MiniMaxH3DirectorEditor {
         this.genSegFcRow = this.root.querySelector('[data-r="gen-seg-fc-row"]');
         this.genDefaultFc = this.root.querySelector('[data-r="gen-default-fc"]');
         this.genSegFc = this.root.querySelector('[data-r="gen-seg-fc"]');
-        this.controlsBar = this.root.querySelector(".bd-controls");
+        this.controlsBar = this.root.querySelector(".dbzh3bd-controls");
         this.btnVideo = this.root.querySelector('[data-a="video"]');
         this.btnVideoExisting = this.root.querySelector('[data-a="video-existing"]');
         this.videoMenu = this.root.querySelector('[data-r="video-menu"]');
@@ -3988,7 +3989,7 @@ class MiniMaxH3DirectorEditor {
             if (this._drag || this.isPlaying) return;
             const { x, y } = this.getMousePos(e);
             const hit = this.hitTest(x, y);
-            this.canvas.classList.remove("bd-grab");
+            this.canvas.classList.remove("dbzh3bd-grab");
             if (hit?.type === "run-check" || hit?.type === "split" || hit?.type === "continuity-joint") {
                 this.canvas.style.cursor = "pointer";
                 if (hit.type === "continuity-joint") {
@@ -4009,7 +4010,7 @@ class MiniMaxH3DirectorEditor {
                 this.canvas.style.cursor = "pointer";
                 this.canvas.title = t("canvas.clickUploadVideo");
             } else if (hit?.type === "segment" && (this.isFl2vMode() || this.usesBatchTimeline() || this.timeline.segments.length >= 2)) {
-                this.canvas.classList.add("bd-grab");
+                this.canvas.classList.add("dbzh3bd-grab");
                 this.canvas.style.cursor = "";
                 this.canvas.title = this.isFl2vMode()
                     ? t("tooltip.dragFl2vSwap")
@@ -4027,7 +4028,7 @@ class MiniMaxH3DirectorEditor {
         window.addEventListener("mouseup", this._onMouseUp);
         this.canvas.addEventListener("mousemove", this._onCanvasHover);
         this.canvas.addEventListener("mouseleave", () => {
-            this.canvas.classList.remove("bd-grab");
+            this.canvas.classList.remove("dbzh3bd-grab");
             this.canvas.style.cursor = "";
             this.canvas.title = "";
         });
@@ -4038,14 +4039,14 @@ class MiniMaxH3DirectorEditor {
             if (!this._isHovering) return;
             const el = document.activeElement;
             const tag = el?.tagName;
-            // Prompt editors are contenteditable DIVs (bd-token-editor), not TEXTAREA —
+            // Prompt editors are contenteditable DIVs (dbzh3bd-token-editor), not TEXTAREA —
             // must ignore typing shortcuts there or Backspace deletes the asset group.
             if (
                 tag === "INPUT"
                 || tag === "TEXTAREA"
                 || tag === "SELECT"
                 || el?.isContentEditable
-                || el?.closest?.('[contenteditable="true"], .bd-token-editor')
+                || el?.closest?.('[contenteditable="true"], .dbzh3bd-token-editor')
             ) {
                 return;
             }
@@ -4072,16 +4073,16 @@ class MiniMaxH3DirectorEditor {
         this.root.addEventListener("dragover", (e) => e.preventDefault());
         this.root.addEventListener("drop", (e) => {
             e.preventDefault();
-            // Slot-to-slot moves are handled on .bd-ref; don't also treat as new upload.
+            // Slot-to-slot moves are handled on .dbzh3bd-ref; don't also treat as new upload.
             const types = [...(e.dataTransfer?.types || [])];
-            if (types.includes("application/x-minimax-ref-slot")) return;
-            if (types.includes("application/x-minimax-fl2v-slot")) return;
-            if (types.includes("application/x-minimax-fl2v-shot")) return;
-            if (e.target.closest?.(".bd-ref, .bd-batch-ref, .bd-batch-src, .bd-batch-video, .bd-batch-audio, .bd-batch-videos, .bd-batch-audios, .bd-fl2v-slot, .bd-fl2v-shot")) return;
+            if (types.includes("application/x-dbzh3-ref-slot")) return;
+            if (types.includes("application/x-dbzh3fl2v-slot")) return;
+            if (types.includes("application/x-dbzh3fl2v-shot")) return;
+            if (e.target.closest?.(".dbzh3bd-ref, .dbzh3bd-batch-ref, .dbzh3bd-batch-src, .dbzh3bd-batch-video, .dbzh3bd-batch-audio, .dbzh3bd-batch-videos, .dbzh3bd-batch-audios, .dbzh3bd-fl2v-slot, .dbzh3bd-fl2v-shot")) return;
             const f = e.dataTransfer.files?.[0];
             if (f?.type.startsWith("video/")) this.loadVideoFile(f);
             else if (f?.type.startsWith("image/")) {
-                if (this.isImageBatch?.() && e.target.closest?.(".bd-batch-ref")) return;
+                if (this.isImageBatch?.() && e.target.closest?.(".dbzh3bd-batch-ref")) return;
                 if (this.isImageBatch?.()) return;
                 this.addRefFromFile(f, this.getRefTarget());
             }
@@ -4115,12 +4116,12 @@ class MiniMaxH3DirectorEditor {
         window.removeEventListener("mousemove", this._onMouseMove);
         window.removeEventListener("mouseup", this._onMouseUp);
         this.canvas?.removeEventListener("mousemove", this._onCanvasHover);
-        this.canvas?.classList.remove("bd-grab", "bd-grabbing");
+        this.canvas?.classList.remove("dbzh3bd-grab", "dbzh3bd-grabbing");
         window.removeEventListener("keydown", this._onKeyDown, true);
         this.root?.remove();
         this.root = null;
-        if (this.node?._minimaxEditor === this) this.node._minimaxEditor = null;
-        if (this.domWidget?._minimaxEditor === this) this.domWidget._minimaxEditor = null;
+        if (this.node?._dbzH3Editor === this) this.node._dbzH3Editor = null;
+        if (this.domWidget?._dbzH3Editor === this) this.domWidget._dbzH3Editor = null;
     }
 
     widget(name) { return this.node.widgets?.find((w) => w.name === name); }
@@ -4494,7 +4495,7 @@ class MiniMaxH3DirectorEditor {
         const enabled = this.isRunSelectEnabled() && canRunSelect;
         // Every mode keeps「选择运行」on the top bar, immediately left of the task selector.
         this.btnRunSelectToggle?.classList.toggle("active", enabled);
-        this.btnRunSelectToggle?.classList.toggle("bd-btn-run-select", true);
+        this.btnRunSelectToggle?.classList.toggle("dbzh3bd-btn-run-select", true);
         this.btnRunSelectToggle?.classList.toggle("hidden", !canRunSelect);
         this.batchRunSelectBtn?.classList.toggle("hidden", true);
         this.runSelectAllWrap?.classList.toggle("hidden", !enabled);
@@ -4593,7 +4594,7 @@ class MiniMaxH3DirectorEditor {
         if (!this.isImageBatch() || !this.batchList) return;
         const runSelectOn = this.isRunSelectEnabled() && this.supportsRunSelect();
         const focusSel = this.isR2vBatch();
-        const cards = this.batchList.querySelectorAll(".bd-batch-card");
+        const cards = this.batchList.querySelectorAll(".dbzh3bd-batch-card");
         cards.forEach((el) => {
             const i = parseInt(el.dataset.batchIndex, 10);
             if (!Number.isFinite(i)) return;
@@ -4601,17 +4602,17 @@ class MiniMaxH3DirectorEditor {
             el.classList.toggle("selected", focusSel && i === this.selectedIndex);
             el.classList.toggle("run-on", runSelectOn && runOn);
             el.classList.toggle("run-skipped", runSelectOn && !runOn);
-            const cb = el.querySelector(".bd-batch-run-check");
+            const cb = el.querySelector(".dbzh3bd-batch-run-check");
             if (cb) cb.checked = runOn;
         });
-        this.batchPicker?.querySelectorAll?.(".bd-batch-pick").forEach((el) => {
+        this.batchPicker?.querySelectorAll?.(".dbzh3bd-batch-pick").forEach((el) => {
             const i = parseInt(el.dataset.batchIndex, 10);
             if (!Number.isFinite(i)) return;
             const runOn = !runSelectOn || this.isSegmentRunEnabled(i);
             el.classList.toggle("selected", i === this.selectedIndex);
             el.classList.toggle("run-on", runSelectOn && runOn);
             el.classList.toggle("run-skipped", runSelectOn && !runOn);
-            const cb = el.querySelector(".bd-batch-run-check");
+            const cb = el.querySelector(".dbzh3bd-batch-run-check");
             if (cb) cb.checked = runOn;
         });
     }
@@ -5008,21 +5009,21 @@ class MiniMaxH3DirectorEditor {
         const globalV2vStyle = !hideTimeline && this.usesV2vPromptStyle(globalKey);
         const segV2vStyle = !hideTimeline && this.usesV2vPromptStyle(segKey);
 
-        this.globalPanel?.classList.toggle("bd-rv2v-panel", globalRefStyle);
-        this.segmentPanel?.classList.toggle("bd-rv2v-panel", segRefStyle);
-        this.globalPanel?.classList.toggle("bd-v2v-panel", globalV2vStyle);
-        this.segmentPanel?.classList.toggle("bd-v2v-panel", segV2vStyle);
+        this.globalPanel?.classList.toggle("dbzh3bd-rv2v-panel", globalRefStyle);
+        this.segmentPanel?.classList.toggle("dbzh3bd-rv2v-panel", segRefStyle);
+        this.globalPanel?.classList.toggle("dbzh3bd-v2v-panel", globalV2vStyle);
+        this.segmentPanel?.classList.toggle("dbzh3bd-v2v-panel", segV2vStyle);
 
-        this.globalPromptLayout?.classList.toggle("bd-rv2v-layout", globalRefStyle);
-        this.segPromptLayout?.classList.toggle("bd-rv2v-layout", segRefStyle);
-        this.globalPromptLayout?.classList.toggle("bd-v2v-layout", globalV2vStyle);
-        this.segPromptLayout?.classList.toggle("bd-v2v-layout", segV2vStyle);
+        this.globalPromptLayout?.classList.toggle("dbzh3bd-rv2v-layout", globalRefStyle);
+        this.segPromptLayout?.classList.toggle("dbzh3bd-rv2v-layout", segRefStyle);
+        this.globalPromptLayout?.classList.toggle("dbzh3bd-v2v-layout", globalV2vStyle);
+        this.segPromptLayout?.classList.toggle("dbzh3bd-v2v-layout", segV2vStyle);
 
         for (const wrap of [this.globalRefsImagesWrap, this.globalRefAudiosWrap, this.globalRefVideosWrap]) {
-            wrap?.classList.toggle("bd-r2v-section", globalRefStyle);
+            wrap?.classList.toggle("dbzh3bd-r2v-section", globalRefStyle);
         }
         for (const wrap of [this.segRefsImagesWrap, this.segRefAudiosWrap]) {
-            wrap?.classList.toggle("bd-r2v-section", segRefStyle);
+            wrap?.classList.toggle("dbzh3bd-r2v-section", segRefStyle);
         }
         const gLabel = this.root.querySelector('[data-r="global-refs-label"]');
         if (gLabel) {
@@ -5270,9 +5271,9 @@ class MiniMaxH3DirectorEditor {
         const videoDup = this.root.querySelector('[data-a="video-duplicate"]');
         if (videoDup) videoDup.disabled = !showVideoDup || !this.hasVideo?.();
         this.syncGroupNavButtons();
-        this.root.querySelector(".bd-split")?.classList.toggle("hidden", isBatch || isFl2v);
+        this.root.querySelector(".dbzh3bd-split")?.classList.toggle("hidden", isBatch || isFl2v);
         this.batchPanel?.classList.toggle("hidden", !isBatch);
-        this.root?.classList.toggle("bd-batch-fill", !!isBatch);
+        this.root?.classList.toggle("dbzh3bd-batch-fill", !!isBatch);
         this.fl2vUi?.root?.classList.toggle("hidden", !isFl2v);
         this.fl2vTotalWrap?.classList.toggle("hidden", !isFl2v);
         if (isFl2v) {
@@ -5307,7 +5308,7 @@ class MiniMaxH3DirectorEditor {
                         del.disabled = true;
                     } else {
                         del.disabled = false;
-                        del.classList.remove("bd-disabled", "hidden");
+                        del.classList.remove("dbzh3bd-disabled", "hidden");
                         del.textContent = t("toolbar.deleteSelectedGroup");
                         del.setAttribute("data-i18n", "toolbar.deleteSelectedGroup");
                         del.setAttribute("data-i18n-title", "tooltip.deleteSelectedPromptGroup");
@@ -5324,7 +5325,7 @@ class MiniMaxH3DirectorEditor {
         }
         this.syncVideoMenu();
         if (showVideoDup || isFl2v || isBatch) {
-            this.root.querySelector('.bd-actions [data-a="del"]')?.classList.add("hidden");
+            this.root.querySelector('.dbzh3bd-actions [data-a="del"]')?.classList.add("hidden");
         }
 
         // Side ref panels stay hidden for most batch modes (refs live in cards).
@@ -5458,8 +5459,8 @@ class MiniMaxH3DirectorEditor {
         }
         const viewUrl = this.getReferenceVideoViewUrl(ref);
         el.innerHTML = `
-            <video class="bd-ref-video-preview" muted playsinline preload="metadata" controls></video>
-            <button type="button" class="bd-ref-replace" title="${t("ref.replace")}">${t("ref.replace")}</button>
+            <video class="dbzh3bd-ref-video-preview" muted playsinline preload="metadata" controls></video>
+            <button type="button" class="dbzh3bd-ref-replace" title="${t("ref.replace")}">${t("ref.replace")}</button>
             <span class="x" title="${t("ref.removeVideo")}">×</span>`;
         el.onclick = null;
         const video = el.querySelector("video");
@@ -5472,7 +5473,7 @@ class MiniMaxH3DirectorEditor {
                 else video.pause();
             });
         }
-        const replaceBtn = el.querySelector(".bd-ref-replace");
+        const replaceBtn = el.querySelector(".dbzh3bd-ref-replace");
         if (replaceBtn) {
             replaceBtn.onclick = (e) => {
                 e.stopPropagation();
@@ -6359,7 +6360,7 @@ class MiniMaxH3DirectorEditor {
     _placeCommonParamsPanel(shared, bodyHidden) {
         const panel = this.globalPanel;
         if (!panel) return;
-        const split = this.root.querySelector(".bd-split");
+        const split = this.root.querySelector(".dbzh3bd-split");
         const batch = this.batchPanel;
         const notice = batch?.querySelector('[data-r="batch-i2v-notice"]');
         if (shared && batch && notice) {
@@ -6389,10 +6390,10 @@ class MiniMaxH3DirectorEditor {
         const copy = promptOnly ? "t2v" : "r2v";
         this.batchCommonSlot?.classList.toggle("hidden", !shared);
         this._placeCommonParamsPanel(shared, bodyHidden);
-        this.globalPanel?.classList.toggle("bd-r2v-common-panel", shared);
-        this.globalPanel?.classList.toggle("bd-t2v-common-panel", promptOnly);
-        this.globalPanel?.classList.toggle("bd-mixed-unified", mixed && shared);
-        this.globalPanel?.classList.toggle("bd-r2v-common-collapsed", shared && bodyHidden);
+        this.globalPanel?.classList.toggle("dbzh3bd-r2v-common-panel", shared);
+        this.globalPanel?.classList.toggle("dbzh3bd-t2v-common-panel", promptOnly);
+        this.globalPanel?.classList.toggle("dbzh3bd-mixed-unified", mixed && shared);
+        this.globalPanel?.classList.toggle("dbzh3bd-r2v-common-collapsed", shared && bodyHidden);
         this.r2vCommonHint?.classList.toggle("hidden", !shared || bodyHidden);
         if (this.r2vCommonHint && shared) {
             const hkey = mixed ? "panel.mixedCommonHint" : `panel.${copy}CommonHint`;
@@ -6449,8 +6450,8 @@ class MiniMaxH3DirectorEditor {
         // Keep shared layout class in sync so image/audio slot chrome paints correctly.
         // Layout chrome follows enablement (not UI fold) so group inherit previews stay correct.
         if (r2v) {
-            this.globalPromptLayout?.classList.toggle("bd-rv2v-layout", on);
-            this.globalPanel?.classList.toggle("bd-rv2v-panel", on);
+            this.globalPromptLayout?.classList.toggle("dbzh3bd-rv2v-layout", on);
+            this.globalPanel?.classList.toggle("dbzh3bd-rv2v-panel", on);
         }
         this.syncMixedT2vPanel();
     }
@@ -6479,17 +6480,17 @@ class MiniMaxH3DirectorEditor {
 
     syncMixedT2vPanel() {
         const mixed = this.getTaskKey?.() === "mixed" && !!this.usesSharedParamsPanel?.();
-        this.root?.querySelector(".bd-split")?.classList.toggle("bd-split-dual", mixed);
+        this.root?.querySelector(".dbzh3bd-split")?.classList.toggle("dbzh3bd-split-dual", mixed);
         this.mixedStack?.classList.toggle("hidden", !mixed);
         if (!mixed) {
-            this.globalPanel?.classList.remove("bd-mixed-r2v-off");
+            this.globalPanel?.classList.remove("dbzh3bd-mixed-r2v-off");
             return;
         }
         const block = this.ensureMixedT2vCommon();
         const t2vOn = !!block?.enabled;
         const r2vOn = this.isSharedParamsEnabled();
         this.mixedT2vSec?.classList.toggle("off", !t2vOn);
-        this.globalPanel?.classList.toggle("bd-mixed-r2v-off", !r2vOn);
+        this.globalPanel?.classList.toggle("dbzh3bd-mixed-r2v-off", !r2vOn);
         const paintToggle = (btn, on, tipOn, tipOff) => {
             if (!btn) return;
             btn.classList.toggle("on", on);
@@ -8104,20 +8105,20 @@ class MiniMaxH3DirectorEditor {
             this._closeBdModal();
 
             const overlay = document.createElement("div");
-            overlay.className = "bd-modal-overlay";
+            overlay.className = "dbzh3bd-modal-overlay";
             const panel = document.createElement("div");
-            panel.className = "bd-modal";
+            panel.className = "dbzh3bd-modal";
             panel.innerHTML = `
-                <div class="bd-modal-title"></div>
-                <div class="bd-modal-body hidden"></div>
-                <div class="bd-modal-list hidden"></div>
-                <div class="bd-modal-actions"></div>`;
+                <div class="dbzh3bd-modal-title"></div>
+                <div class="dbzh3bd-modal-body hidden"></div>
+                <div class="dbzh3bd-modal-list hidden"></div>
+                <div class="dbzh3bd-modal-actions"></div>`;
 
-            panel.querySelector(".bd-modal-title").textContent = title || "";
+            panel.querySelector(".dbzh3bd-modal-title").textContent = title || "";
 
-            const bodyEl = panel.querySelector(".bd-modal-body");
-            const listEl = panel.querySelector(".bd-modal-list");
-            const actionsEl = panel.querySelector(".bd-modal-actions");
+            const bodyEl = panel.querySelector(".dbzh3bd-modal-body");
+            const listEl = panel.querySelector(".dbzh3bd-modal-list");
+            const actionsEl = panel.querySelector(".dbzh3bd-modal-actions");
 
             let selectedValue = items?.length ? items[0].value : null;
 
@@ -8135,14 +8136,14 @@ class MiniMaxH3DirectorEditor {
                 listEl.classList.remove("hidden");
                 for (const item of items) {
                     const row = document.createElement("div");
-                    row.className = "bd-modal-item";
+                    row.className = "dbzh3bd-modal-item";
                     row.textContent = item.label ?? item.value;
                     row.title = item.label ?? item.value;
                     row.dataset.value = item.value;
                     if (item.value === selectedValue) row.classList.add("selected");
                     row.onclick = () => {
                         selectedValue = item.value;
-                        for (const el of listEl.querySelectorAll(".bd-modal-item")) {
+                        for (const el of listEl.querySelectorAll(".dbzh3bd-modal-item")) {
                             el.classList.toggle("selected", el === row);
                         }
                     };
@@ -8154,7 +8155,7 @@ class MiniMaxH3DirectorEditor {
             if (cancelText) {
                 const cancelBtn = document.createElement("button");
                 cancelBtn.type = "button";
-                cancelBtn.className = "bd-btn";
+                cancelBtn.className = "dbzh3bd-btn";
                 cancelBtn.textContent = cancelText;
                 cancelBtn.onclick = () => finish(null);
                 actionsEl.appendChild(cancelBtn);
@@ -8162,7 +8163,7 @@ class MiniMaxH3DirectorEditor {
 
             const okBtn = document.createElement("button");
             okBtn.type = "button";
-            okBtn.className = "bd-btn bd-btn-primary";
+            okBtn.className = "dbzh3bd-btn dbzh3bd-btn-primary";
             okBtn.textContent = confirmText;
             okBtn.onclick = () => finish(items?.length ? selectedValue : true);
             actionsEl.appendChild(okBtn);
@@ -8213,7 +8214,7 @@ class MiniMaxH3DirectorEditor {
     }
 
     async listInputMedia(kind) {
-        const resp = await api.fetchApi(`/minimax/director/list_input_media?kind=${encodeURIComponent(kind)}`);
+        const resp = await api.fetchApi(`/dbz/h3/director/list_input_media?kind=${encodeURIComponent(kind)}`);
         if (!resp.ok) {
             const text = (await resp.text()).trim();
             if (resp.status === 404) throw new Error(t("mediaPicker.needRestart"));
@@ -8240,57 +8241,57 @@ class MiniMaxH3DirectorEditor {
             this._closeBdModal();
 
             const overlay = document.createElement("div");
-            overlay.className = "bd-modal-overlay";
+            overlay.className = "dbzh3bd-modal-overlay";
             const panel = document.createElement("div");
-            panel.className = "bd-modal bd-media-modal";
+            panel.className = "dbzh3bd-modal dbzh3bd-media-modal";
             panel.innerHTML = `
-                <div class="bd-media-head">
-                    <div class="bd-modal-title"></div>
-                    <div class="bd-modal-actions bd-media-head-actions"></div>
+                <div class="dbzh3bd-media-head">
+                    <div class="dbzh3bd-modal-title"></div>
+                    <div class="dbzh3bd-modal-actions dbzh3bd-media-head-actions"></div>
                 </div>
-                <div class="bd-media-status"></div>
-                <div class="bd-media-body">
-                    <div class="bd-media-left">
-                        <div class="bd-media-table" tabindex="0">
-                            <div class="bd-media-thead">
-                                <button type="button" class="bd-media-th" data-sort="name">
-                                    <span></span><i class="bd-media-sort"></i>
+                <div class="dbzh3bd-media-status"></div>
+                <div class="dbzh3bd-media-body">
+                    <div class="dbzh3bd-media-left">
+                        <div class="dbzh3bd-media-table" tabindex="0">
+                            <div class="dbzh3bd-media-thead">
+                                <button type="button" class="dbzh3bd-media-th" data-sort="name">
+                                    <span></span><i class="dbzh3bd-media-sort"></i>
                                 </button>
-                                <button type="button" class="bd-media-th" data-sort="dims">
-                                    <span></span><i class="bd-media-sort"></i>
+                                <button type="button" class="dbzh3bd-media-th" data-sort="dims">
+                                    <span></span><i class="dbzh3bd-media-sort"></i>
                                 </button>
-                                <button type="button" class="bd-media-th" data-sort="time">
-                                    <span></span><i class="bd-media-sort"></i>
+                                <button type="button" class="dbzh3bd-media-th" data-sort="time">
+                                    <span></span><i class="dbzh3bd-media-sort"></i>
                                 </button>
                             </div>
-                            <div class="bd-media-tbody"></div>
+                            <div class="dbzh3bd-media-tbody"></div>
                         </div>
-                        <div class="bd-media-gallery" tabindex="0"></div>
+                        <div class="dbzh3bd-media-gallery" tabindex="0"></div>
                     </div>
-                    <div class="bd-media-right">
-                        <div class="bd-media-preview">
-                            <div class="bd-media-preview-empty"></div>
+                    <div class="dbzh3bd-media-right">
+                        <div class="dbzh3bd-media-preview">
+                            <div class="dbzh3bd-media-preview-empty"></div>
                         </div>
-                        <div class="bd-media-meta"></div>
+                        <div class="dbzh3bd-media-meta"></div>
                     </div>
                 </div>`;
 
-            panel.querySelector(".bd-modal-title").textContent = title || "";
-            const statusEl = panel.querySelector(".bd-media-status");
-            const actionsTop = panel.querySelector(".bd-media-head-actions");
-            const tableEl = panel.querySelector(".bd-media-table");
-            const tbodyEl = panel.querySelector(".bd-media-tbody");
-            const leftEl = panel.querySelector(".bd-media-left");
-            const galleryEl = panel.querySelector(".bd-media-gallery");
-            const previewEl = panel.querySelector(".bd-media-preview");
-            const previewEmptyEl = panel.querySelector(".bd-media-preview-empty");
-            const metaEl = panel.querySelector(".bd-media-meta");
+            panel.querySelector(".dbzh3bd-modal-title").textContent = title || "";
+            const statusEl = panel.querySelector(".dbzh3bd-media-status");
+            const actionsTop = panel.querySelector(".dbzh3bd-media-head-actions");
+            const tableEl = panel.querySelector(".dbzh3bd-media-table");
+            const tbodyEl = panel.querySelector(".dbzh3bd-media-tbody");
+            const leftEl = panel.querySelector(".dbzh3bd-media-left");
+            const galleryEl = panel.querySelector(".dbzh3bd-media-gallery");
+            const previewEl = panel.querySelector(".dbzh3bd-media-preview");
+            const previewEmptyEl = panel.querySelector(".dbzh3bd-media-preview-empty");
+            const metaEl = panel.querySelector(".dbzh3bd-media-meta");
             const showDims = kind !== "audio" && kind !== "reference_audio";
             if (!showDims) {
-                tableEl.classList.add("bd-media-nodims");
-                tableEl.querySelector('.bd-media-th[data-sort="dims"]')?.remove();
+                tableEl.classList.add("dbzh3bd-media-nodims");
+                tableEl.querySelector('.dbzh3bd-media-th[data-sort="dims"]')?.remove();
             }
-            const thEls = [...panel.querySelectorAll(".bd-media-th")];
+            const thEls = [...panel.querySelectorAll(".dbzh3bd-media-th")];
             thEls.forEach((th) => {
                 const key = th.dataset.sort;
                 const label = key === "dims" ? t("mediaPicker.dims")
@@ -8530,7 +8531,7 @@ class MiniMaxH3DirectorEditor {
             };
 
             const galleryColumns = () => {
-                const cards = [...galleryEl.querySelectorAll(".bd-media-card")];
+                const cards = [...galleryEl.querySelectorAll(".dbzh3bd-media-card")];
                 if (cards.length < 2) return 1;
                 const top = cards[0].offsetTop;
                 let n = 1;
@@ -8542,12 +8543,12 @@ class MiniMaxH3DirectorEditor {
             };
 
             const highlightSelection = ({ scroll = false } = {}) => {
-                tbodyEl.querySelectorAll(".bd-media-tr").forEach((row) => {
+                tbodyEl.querySelectorAll(".dbzh3bd-media-tr").forEach((row) => {
                     const on = row.dataset.path === selectedValue;
                     row.classList.toggle("selected", on);
                     if (on && scroll && view === "list") row.scrollIntoView({ block: "nearest" });
                 });
-                galleryEl.querySelectorAll(".bd-media-card").forEach((card) => {
+                galleryEl.querySelectorAll(".dbzh3bd-media-card").forEach((card) => {
                     const on = card.dataset.path === selectedValue;
                     card.classList.toggle("selected", on);
                     if (on && scroll && view === "thumbs") card.scrollIntoView({ block: "nearest" });
@@ -8565,7 +8566,7 @@ class MiniMaxH3DirectorEditor {
                 const rows = sortedItems();
                 if (!rows.length) {
                     const empty = document.createElement("div");
-                    empty.className = "bd-media-empty-row";
+                    empty.className = "dbzh3bd-media-empty-row";
                     empty.textContent = t("mediaPicker.empty");
                     tbodyEl.appendChild(empty);
                     selectedValue = "";
@@ -8578,21 +8579,21 @@ class MiniMaxH3DirectorEditor {
                 }
                 for (const item of rows) {
                     const row = document.createElement("div");
-                    row.className = "bd-media-tr";
+                    row.className = "dbzh3bd-media-tr";
                     row.dataset.path = item.relPath;
                     const nameTd = document.createElement("div");
-                    nameTd.className = "bd-media-td bd-media-td-name";
+                    nameTd.className = "dbzh3bd-media-td dbzh3bd-media-td-name";
                     const mediaPrefix = kind === "reference_audio"
                         ? (item.mediaKind === "video" ? "🎞 " : "♪ ")
                         : "";
                     nameTd.textContent = `${mediaPrefix}${item.relPath || item.fileName || item.name || ""}`;
                     nameTd.title = nameTd.textContent;
                     const timeTd = document.createElement("div");
-                    timeTd.className = "bd-media-td bd-media-td-time";
+                    timeTd.className = "dbzh3bd-media-td dbzh3bd-media-td-time";
                     timeTd.textContent = formatMediaTime(item.modified);
                     if (showDims) {
                         const dimsTd = document.createElement("div");
-                        dimsTd.className = "bd-media-td bd-media-td-dims";
+                        dimsTd.className = "dbzh3bd-media-td dbzh3bd-media-td-dims";
                         dimsTd.textContent = dimsText(item);
                         row.append(nameTd, dimsTd, timeTd);
                     } else {
@@ -8615,7 +8616,7 @@ class MiniMaxH3DirectorEditor {
                 const rows = sortedItems();
                 if (!rows.length) {
                     const empty = document.createElement("div");
-                    empty.className = "bd-media-empty-row";
+                    empty.className = "dbzh3bd-media-empty-row";
                     empty.textContent = t("mediaPicker.empty");
                     galleryEl.appendChild(empty);
                     selectedValue = "";
@@ -8629,19 +8630,19 @@ class MiniMaxH3DirectorEditor {
                 for (const item of rows) {
                     const card = document.createElement("button");
                     card.type = "button";
-                    card.className = "bd-media-card";
+                    card.className = "dbzh3bd-media-card";
                     card.dataset.path = item.relPath;
                     const previewKind = thumbKind(item);
                     const src = inputViewUrl(item.relPath, item.type || "input");
                     const thumbCss = "display:block;width:100%;height:94px;object-fit:cover;background:#090909;border-radius:4px";
                     if (previewKind === "audio") {
                         const ph = document.createElement("div");
-                        ph.className = "bd-media-card-audio";
+                        ph.className = "dbzh3bd-media-card-audio";
                         ph.style.cssText = thumbCss;
                         ph.textContent = "♪";
                         card.appendChild(ph);
                     } else if (previewKind === "video") {
-                        card.classList.add("bd-media-card-has-video");
+                        card.classList.add("dbzh3bd-media-card-has-video");
                         const video = document.createElement("video");
                         video.style.cssText = thumbCss;
                         video.muted = true;
@@ -8659,7 +8660,7 @@ class MiniMaxH3DirectorEditor {
                         this._mediaThumbObserver.observe(img);
                     }
                     const name = document.createElement("span");
-                    name.className = "bd-media-card-name";
+                    name.className = "dbzh3bd-media-card-name";
                     name.textContent = item.relPath || item.fileName || item.name || "";
                     name.title = name.textContent;
                     card.appendChild(name);
@@ -8736,14 +8737,14 @@ class MiniMaxH3DirectorEditor {
             });
 
             const viewToggle = document.createElement("div");
-            viewToggle.className = "bd-media-view-toggle";
+            viewToggle.className = "dbzh3bd-media-view-toggle";
             listBtn = document.createElement("button");
             listBtn.type = "button";
-            listBtn.className = "bd-btn";
+            listBtn.className = "dbzh3bd-btn";
             listBtn.textContent = t("mediaPicker.viewList");
             thumbsBtn = document.createElement("button");
             thumbsBtn.type = "button";
-            thumbsBtn.className = "bd-btn";
+            thumbsBtn.className = "dbzh3bd-btn";
             thumbsBtn.textContent = t("mediaPicker.viewThumbs");
             const setView = (next) => {
                 view = next === "thumbs" ? "thumbs" : "list";
@@ -8759,14 +8760,14 @@ class MiniMaxH3DirectorEditor {
 
             const refreshBtn = document.createElement("button");
             refreshBtn.type = "button";
-            refreshBtn.className = "bd-btn";
+            refreshBtn.className = "dbzh3bd-btn";
             refreshBtn.textContent = t("mediaPicker.refresh");
             refreshBtn.onclick = () => { void loadItems(); };
             actionsTop.appendChild(refreshBtn);
 
             const uploadBtn = document.createElement("button");
             uploadBtn.type = "button";
-            uploadBtn.className = "bd-btn";
+            uploadBtn.className = "dbzh3bd-btn";
             uploadBtn.textContent = t("mediaPicker.upload");
             uploadBtn.onclick = async () => {
                 const file = await this.pickLocalFile(accept || "");
@@ -8775,17 +8776,17 @@ class MiniMaxH3DirectorEditor {
             actionsTop.appendChild(uploadBtn);
 
             const actionsBottom = document.createElement("div");
-            actionsBottom.className = "bd-modal-actions";
+            actionsBottom.className = "dbzh3bd-modal-actions";
             const cancelBtn = document.createElement("button");
             cancelBtn.type = "button";
-            cancelBtn.className = "bd-btn";
+            cancelBtn.className = "dbzh3bd-btn";
             cancelBtn.textContent = t("dialog.cancel");
             cancelBtn.onclick = () => finish(null);
             actionsBottom.appendChild(cancelBtn);
 
             const okBtn = document.createElement("button");
             okBtn.type = "button";
-            okBtn.className = "bd-btn bd-btn-primary";
+            okBtn.className = "dbzh3bd-btn dbzh3bd-btn-primary";
             okBtn.textContent = t("mediaPicker.useSelected");
             okBtn.onclick = () => {
                 const choice = selectedChoice();
@@ -8819,7 +8820,7 @@ class MiniMaxH3DirectorEditor {
                     return;
                 }
                 if (e.key !== "Enter") return;
-                if (e.target?.closest?.(".bd-media-th, .bd-media-head-actions, button.bd-btn:not(.bd-btn-primary)")) return;
+                if (e.target?.closest?.(".dbzh3bd-media-th, .dbzh3bd-media-head-actions, button.dbzh3bd-btn:not(.dbzh3bd-btn-primary)")) return;
                 e.preventDefault();
                 okBtn.click();
             };
@@ -8954,7 +8955,7 @@ class MiniMaxH3DirectorEditor {
     }
 
     async probeVideoFile(relPath, subfolder = "", type = "input") {
-        const resp = await api.fetchApi("/minimax/director/probe_video", {
+        const resp = await api.fetchApi("/dbz/h3/director/probe_video", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ videoFile: relPath, subfolder, type: type || "input" }),
@@ -9144,7 +9145,7 @@ class MiniMaxH3DirectorEditor {
         const vp = this.viewport;
         if (z <= 1) {
             this.canvas.style.width = "100%";
-            vp?.classList.remove("bd-zoomed");
+            vp?.classList.remove("dbzh3bd-zoomed");
             if (vp) vp.scrollLeft = 0;
             return;
         }
@@ -9153,7 +9154,7 @@ class MiniMaxH3DirectorEditor {
         const prevW = this.canvas.clientWidth || base;
         const midRatio = prevW > 0 ? ((vp?.scrollLeft || 0) + (vp?.clientWidth || base) / 2) / prevW : 0.5;
         this.canvas.style.width = `${nextW}px`;
-        vp?.classList.add("bd-zoomed");
+        vp?.classList.add("dbzh3bd-zoomed");
         if (vp) {
             requestAnimationFrame(() => {
                 vp.scrollLeft = Math.max(0, midRatio * nextW - vp.clientWidth / 2);
@@ -9630,7 +9631,7 @@ class MiniMaxH3DirectorEditor {
                 };
                 this._reorderFromRank = this._drag.fromRank;
                 this._reorderDropRank = this._drag.fromRank;
-                this.canvas.classList.add("bd-grabbing");
+                this.canvas.classList.add("dbzh3bd-grabbing");
                 this.canvas.style.cursor = "grabbing";
             }
             return;
@@ -9765,7 +9766,7 @@ class MiniMaxH3DirectorEditor {
 
         if (this.isFl2vMode()) {
             const shots = this.timeline.shots || [];
-            for (const card of this.fl2vUi?.shotsEl?.querySelectorAll(".bd-fl2v-shot") || []) {
+            for (const card of this.fl2vUi?.shotsEl?.querySelectorAll(".dbzh3bd-fl2v-shot") || []) {
                 const index = parseInt(card.dataset.shotIndex, 10);
                 const input = card.querySelector('[data-r="shot-sec"]');
                 const shot = shots[index];
@@ -9882,7 +9883,7 @@ class MiniMaxH3DirectorEditor {
             }
             this._reorderDropRank = -1;
             this._reorderFromRank = -1;
-            this.canvas.classList.remove("bd-grabbing");
+            this.canvas.classList.remove("dbzh3bd-grabbing");
             this.canvas.style.cursor = "";
         } else if (this._drag) {
             this.seekBar.value = this.currentFrame;
@@ -9975,7 +9976,7 @@ class MiniMaxH3DirectorEditor {
         const extraHidden = !!this.btnVideoExisting?.classList.contains("hidden")
             && !!this.btnVideoAppend?.classList.contains("hidden");
         menu.classList.toggle("hidden", mainHidden);
-        menu.classList.toggle("bd-menu-single", extraHidden);
+        menu.classList.toggle("dbzh3bd-menu-single", extraHidden);
         this.videoMenuCaret?.classList.toggle("hidden", mainHidden || extraHidden);
         if (mainHidden || extraHidden) this.closeVideoMenu();
         const equalBtn = this.root?.querySelector('[data-a="equal"]');
@@ -10225,7 +10226,7 @@ class MiniMaxH3DirectorEditor {
                 logicalEnd: r.end,
                 nativeFps: r.clip.nativeFps || r.clip.native_fps || null,
             }));
-            const resp = await api.fetchApi("/minimax/director/detect_shots", {
+            const resp = await api.fetchApi("/dbz/h3/director/detect_shots", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -10267,7 +10268,7 @@ class MiniMaxH3DirectorEditor {
                 { ok: !warn },
             );
         } catch (err) {
-            console.error("[MiniMax H3 Director] smartSplit failed", err);
+            console.error("[dbzH3Director] smartSplit failed", err);
             this.setSmartSplitMessage(t("smartSplit.failed", { err: err?.message || err }));
         } finally {
             if (btn) {
@@ -10342,7 +10343,7 @@ class MiniMaxH3DirectorEditor {
             this.selectedIndex = next;
             updateFl2vDetailUI(this);
             this.updateVideoNameLabel?.();
-            this.fl2vUi?.shotsEl?.querySelector?.(".bd-fl2v-shot.selected")
+            this.fl2vUi?.shotsEl?.querySelector?.(".dbzh3bd-fl2v-shot.selected")
                 ?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
             this._revealSelectedTimelineGroup();
             this.syncGroupNavButtons();
@@ -11436,7 +11437,7 @@ class MiniMaxH3DirectorEditor {
         updateR2vToolbarBtns(this);
         if (this.isFl2vMode()) updateFl2vDetailUI(this);
         if (this.isImageBatch()) {
-            const shown = this.batchList?.querySelector(".bd-batch-card");
+            const shown = this.batchList?.querySelector(".dbzh3bd-batch-card");
             const shownIdx = shown ? parseInt(shown.dataset.batchIndex, 10) : NaN;
             if (isBatchDetailSolo(this) && shownIdx !== this.selectedIndex) {
                 this.renderImageBatchGroups();
@@ -11558,8 +11559,8 @@ class MiniMaxH3DirectorEditor {
 
         for (let i = 0; i < PIC_SLOTS; i++) {
             const el = document.createElement("div");
-            el.className = "bd-ref";
-            if (polished && i >= visible) el.classList.add("bd-r2v-pic-hidden");
+            el.className = "dbzh3bd-ref";
+            if (polished && i >= visible) el.classList.add("dbzh3bd-r2v-pic-hidden");
             el.dataset.refSlot = String(i);
             el.dataset.refKind = "image";
             el.dataset.refIndex = String(i);
@@ -11568,7 +11569,7 @@ class MiniMaxH3DirectorEditor {
             el.title = t("ref.slotTitle", { label });
             const ref = (refs || []).find((r) => Number(r.index ?? r.slot) === i);
             const tag = document.createElement("span");
-            tag.className = polished ? "cap" : "bd-ref-tag";
+            tag.className = polished ? "cap" : "dbzh3bd-ref-tag";
             tag.textContent = label;
             el.appendChild(tag);
             if (ref?.imageFile) {
@@ -11621,11 +11622,11 @@ class MiniMaxH3DirectorEditor {
             box.appendChild(el);
         }
 
-        wrap?.querySelectorAll(".bd-r2v-pics-toggle").forEach((btn) => btn.remove());
+        wrap?.querySelectorAll(".dbzh3bd-r2v-pics-toggle").forEach((btn) => btn.remove());
         if (polished && wrap) {
             const toggle = document.createElement("button");
             toggle.type = "button";
-            toggle.className = "bd-r2v-pics-toggle";
+            toggle.className = "dbzh3bd-r2v-pics-toggle";
             const syncToggleLabel = () => {
                 if (visible < PIC_SLOTS) {
                     const next = Math.min(PIC_STEP, PIC_SLOTS - visible);
@@ -11643,8 +11644,8 @@ class MiniMaxH3DirectorEditor {
                     visible = Math.max(PIC_STEP, minVisible);
                 }
                 this._rv2vPicsVisible[visKey] = visible;
-                box.querySelectorAll(".bd-ref").forEach((el, i) => {
-                    el.classList.toggle("bd-r2v-pic-hidden", i >= visible);
+                box.querySelectorAll(".dbzh3bd-ref").forEach((el, i) => {
+                    el.classList.toggle("dbzh3bd-r2v-pic-hidden", i >= visible);
                 });
                 syncToggleLabel();
                 this.updateDomWidgetHeight?.();
@@ -11668,7 +11669,7 @@ class MiniMaxH3DirectorEditor {
                 segIndex: isGlobal ? -1 : this.selectedIndex,
                 from: slotIndex,
             });
-            e.dataTransfer.setData("application/x-minimax-ref-slot", payload);
+            e.dataTransfer.setData("application/x-dbzh3-ref-slot", payload);
             e.dataTransfer.setData("text/plain", payload);
             e.dataTransfer.effectAllowed = "move";
         });
@@ -11678,19 +11679,19 @@ class MiniMaxH3DirectorEditor {
         });
         el.addEventListener("dragover", (e) => {
             const types = e.dataTransfer?.types || [];
-            if (![...types].includes("application/x-minimax-ref-slot") && ![...types].includes("Files")) {
+            if (![...types].includes("application/x-dbzh3-ref-slot") && ![...types].includes("Files")) {
                 return;
             }
             e.preventDefault();
             e.stopPropagation();
-            e.dataTransfer.dropEffect = [...types].includes("application/x-minimax-ref-slot")
+            e.dataTransfer.dropEffect = [...types].includes("application/x-dbzh3-ref-slot")
                 ? "move"
                 : "copy";
         });
         el.addEventListener("drop", (e) => {
             e.preventDefault();
             e.stopPropagation();
-            const raw = e.dataTransfer.getData("application/x-minimax-ref-slot")
+            const raw = e.dataTransfer.getData("application/x-dbzh3-ref-slot")
                 || e.dataTransfer.getData("text/plain");
             if (raw) {
                 try {
@@ -11768,7 +11769,7 @@ class MiniMaxH3DirectorEditor {
         box.innerHTML = "";
         for (let i = 0; i < MAX_REFERENCE_AUDIOS; i++) {
             const el = document.createElement("div");
-            el.className = "bd-ref-audio";
+            el.className = "dbzh3bd-ref-audio";
             el.dataset.audioSlot = String(i);
             el.dataset.refKind = "audio";
             el.dataset.refIndex = String(i);
@@ -11780,9 +11781,9 @@ class MiniMaxH3DirectorEditor {
                 : t("ref.audioTitleEmpty", { label });
             if (polished) {
                 const thumb = document.createElement("div");
-                thumb.className = "bd-r2v-thumb";
+                thumb.className = "dbzh3bd-r2v-thumb";
                 const meta = document.createElement("div");
-                meta.className = "bd-r2v-meta";
+                meta.className = "dbzh3bd-r2v-meta";
                 const tag = document.createElement("span");
                 tag.className = "tag";
                 tag.textContent = label;
@@ -11793,25 +11794,25 @@ class MiniMaxH3DirectorEditor {
                     el.classList.add("has-audio");
                     const playBtn = document.createElement("button");
                     playBtn.type = "button";
-                    playBtn.className = "bd-r2v-play";
+                    playBtn.className = "dbzh3bd-r2v-play";
                     playBtn.title = t("batch.r2v.play");
                     playBtn.textContent = "▶";
                     thumb.appendChild(playBtn);
                     const dur = document.createElement("span");
-                    dur.className = "bd-r2v-dur";
+                    dur.className = "dbzh3bd-r2v-dur";
                     dur.textContent = ref?.durationSec != null
                         ? formatMediaDuration(ref.durationSec)
                         : "--:--";
                     meta.appendChild(dur);
                     const progress = document.createElement("div");
-                    progress.className = "bd-r2v-progress";
+                    progress.className = "dbzh3bd-r2v-progress";
                     progress.title = t("batch.r2v.seek");
-                    progress.innerHTML = `<div class="bd-r2v-progress-fill"></div>`;
+                    progress.innerHTML = `<div class="dbzh3bd-r2v-progress-fill"></div>`;
                     el.appendChild(progress);
                     const audio = document.createElement("audio");
                     audio.preload = "metadata";
                     audio.src = refViewUrl(file);
-                    audio.className = "bd-r2v-media";
+                    audio.className = "dbzh3bd-r2v-media";
                     el.appendChild(audio);
                     bindR2vMediaPlayback(audio, playBtn, progress);
                     wireMediaDuration(audio, dur, (sec) => {
@@ -11838,7 +11839,7 @@ class MiniMaxH3DirectorEditor {
                 tag.textContent = label;
                 el.appendChild(tag);
                 const name = document.createElement("span");
-                name.className = "bd-ref-audio-name";
+                name.className = "dbzh3bd-ref-audio-name";
                 name.textContent = file.split("/").pop() || file;
                 el.appendChild(name);
                 const x = document.createElement("span");
@@ -11853,7 +11854,7 @@ class MiniMaxH3DirectorEditor {
                 el.textContent = t("ref.audioUpload", { label });
             }
             el.onclick = (e) => {
-                if (e.target?.closest?.(".bd-r2v-play, .bd-r2v-progress, .x")) return;
+                if (e.target?.closest?.(".dbzh3bd-r2v-play, .dbzh3bd-r2v-progress, .x")) return;
                 this.pickRefAudio(target, i);
             };
             box.appendChild(el);
@@ -11939,7 +11940,7 @@ class MiniMaxH3DirectorEditor {
         box.innerHTML = "";
         for (let i = 0; i < MAX_REFERENCE_VIDEOS; i++) {
             const el = document.createElement("div");
-            el.className = "bd-ref-video";
+            el.className = "dbzh3bd-ref-video";
             el.dataset.videoSlot = String(i);
             el.dataset.refKind = "video";
             el.dataset.refIndex = String(i);
@@ -11954,9 +11955,9 @@ class MiniMaxH3DirectorEditor {
                 ? t("ref.videoTitleFilled", { label, file: titleFile || label })
                 : t("ref.videoTitleEmpty", { label });
             const thumb = document.createElement("div");
-            thumb.className = "bd-r2v-thumb bd-r2v-thumb-video";
+            thumb.className = "dbzh3bd-r2v-thumb dbzh3bd-r2v-thumb-video";
             const meta = document.createElement("div");
-            meta.className = "bd-r2v-meta";
+            meta.className = "dbzh3bd-r2v-meta";
             const tag = document.createElement("span");
             tag.className = "tag";
             tag.textContent = label;
@@ -11970,16 +11971,16 @@ class MiniMaxH3DirectorEditor {
                 video.muted = true;
                 video.playsInline = true;
                 video.src = refViewUrl(file);
-                video.className = "bd-r2v-media";
+                video.className = "dbzh3bd-r2v-media";
                 thumb.appendChild(video);
                 const playBtn = document.createElement("button");
                 playBtn.type = "button";
-                playBtn.className = "bd-r2v-play";
+                playBtn.className = "dbzh3bd-r2v-play";
                 playBtn.title = t("batch.r2v.play");
                 playBtn.textContent = "▶";
                 thumb.appendChild(playBtn);
                 const dur = document.createElement("span");
-                dur.className = "bd-r2v-dur";
+                dur.className = "dbzh3bd-r2v-dur";
                 dur.textContent = ref?.durationSec != null
                     ? formatMediaDuration(ref.durationSec)
                     : "--:--";
@@ -12007,7 +12008,7 @@ class MiniMaxH3DirectorEditor {
             } else if (posterSrc) {
                 el.classList.add("has-video");
                 const img = document.createElement("img");
-                img.className = "bd-r2v-media";
+                img.className = "dbzh3bd-r2v-media";
                 img.src = posterSrc;
                 img.alt = label;
                 thumb.appendChild(img);
@@ -12023,9 +12024,9 @@ class MiniMaxH3DirectorEditor {
                 meta.appendChild(hint);
             }
             el.onclick = (e) => {
-                if (e.target?.closest?.(".bd-r2v-play, .bd-r2v-dur, .x, video")) return;
-                if (file && e.target?.closest?.(".bd-r2v-thumb")) {
-                    el.querySelector(".bd-r2v-play")?.click();
+                if (e.target?.closest?.(".dbzh3bd-r2v-play, .dbzh3bd-r2v-dur, .x, video")) return;
+                if (file && e.target?.closest?.(".dbzh3bd-r2v-thumb")) {
+                    el.querySelector(".dbzh3bd-r2v-play")?.click();
                     return;
                 }
                 this.pickR2vCommonVideo(i);
@@ -12365,8 +12366,8 @@ class MiniMaxH3DirectorEditor {
     }
 
     _clearEmbeddedLiveLayoutClasses() {
-        this.globalPromptLayout?.classList.remove("bd-v2v-with-live", "bd-rv2v-with-live");
-        this.segPromptLayout?.classList.remove("bd-v2v-with-live", "bd-rv2v-with-live");
+        this.globalPromptLayout?.classList.remove("dbzh3bd-v2v-with-live", "dbzh3bd-rv2v-with-live");
+        this.segPromptLayout?.classList.remove("dbzh3bd-v2v-with-live", "dbzh3bd-rv2v-with-live");
     }
 
     _activePromptLayout() {
@@ -12391,23 +12392,23 @@ class MiniMaxH3DirectorEditor {
         // v2v: preview sits to the right of the prompt column.
         if (this.usesV2vPromptStyle?.() && this.isLiveTaePreviewEnabled() && layout) {
             if (panel.parentElement !== layout) layout.appendChild(panel);
-            this.globalPromptLayout?.classList.toggle("bd-v2v-with-live", layout === this.globalPromptLayout);
-            this.segPromptLayout?.classList.toggle("bd-v2v-with-live", layout === this.segPromptLayout);
-            this.globalPromptLayout?.classList.remove("bd-rv2v-with-live");
-            this.segPromptLayout?.classList.remove("bd-rv2v-with-live");
+            this.globalPromptLayout?.classList.toggle("dbzh3bd-v2v-with-live", layout === this.globalPromptLayout);
+            this.segPromptLayout?.classList.toggle("dbzh3bd-v2v-with-live", layout === this.segPromptLayout);
+            this.globalPromptLayout?.classList.remove("dbzh3bd-rv2v-with-live");
+            this.segPromptLayout?.classList.remove("dbzh3bd-rv2v-with-live");
             this._liveSampleHost = "v2v";
             return;
         }
 
         // rv2v: preview under the prompt (same stack as r2v right column).
         if (this.usesRv2vRefStyle?.() && this.isLiveTaePreviewEnabled() && layout) {
-            const promptCol = layout.querySelector(".bd-prompt-col");
+            const promptCol = layout.querySelector(".dbzh3bd-prompt-col");
             if (promptCol) {
                 if (panel.parentElement !== promptCol) promptCol.appendChild(panel);
-                this.globalPromptLayout?.classList.toggle("bd-rv2v-with-live", layout === this.globalPromptLayout);
-                this.segPromptLayout?.classList.toggle("bd-rv2v-with-live", layout === this.segPromptLayout);
-                this.globalPromptLayout?.classList.remove("bd-v2v-with-live");
-                this.segPromptLayout?.classList.remove("bd-v2v-with-live");
+                this.globalPromptLayout?.classList.toggle("dbzh3bd-rv2v-with-live", layout === this.globalPromptLayout);
+                this.segPromptLayout?.classList.toggle("dbzh3bd-rv2v-with-live", layout === this.segPromptLayout);
+                this.globalPromptLayout?.classList.remove("dbzh3bd-v2v-with-live");
+                this.segPromptLayout?.classList.remove("dbzh3bd-v2v-with-live");
                 this._liveSampleHost = "rv2v";
                 return;
             }
@@ -12530,7 +12531,7 @@ class MiniMaxH3DirectorEditor {
         const remain = Math.max(0, runTotal - runSeg);
 
         if (detail.phase === "finish") {
-            this.runStatusEl.className = "bd-run-status done";
+            this.runStatusEl.className = "dbzh3bd-run-status done";
             this.runTitleEl.textContent = t("run.titleDone");
             this.runDetailEl.textContent = runTotal
                 ? (this.isImageBatch()
@@ -12552,7 +12553,7 @@ class MiniMaxH3DirectorEditor {
             return;
         }
 
-        this.runStatusEl.className = "bd-run-status active";
+        this.runStatusEl.className = "dbzh3bd-run-status active";
         // Hide the pre-run "将运行 N 段" chip while progress is live — it sits
         // under the title in the same green accent and reads as a layout glitch.
         this.runSelectBar?.classList.add("hidden");
@@ -12594,7 +12595,7 @@ class MiniMaxH3DirectorEditor {
         this.runPhaseEl.style.width = `${phasePct}%`;
         // Do NOT syncDirectorNodeSize / full batch rebuild every tick — that was the
         // cross-mode (t2v/i2v/r2v/…) infinite-height feedback loop. Status has a fixed
-        // min-height; live previews patch in place via minimax_director_preview.
+        // min-height; live previews patch in place via dbz_h3_director_preview.
         const segKey = `${timelineSeg}|${detail.phase}|${runSeg}`;
         const segChanged = this._runProgressSegKey !== segKey;
         this._runProgressSegKey = segKey;
@@ -12609,7 +12610,7 @@ class MiniMaxH3DirectorEditor {
 
     clearRunProgress(title, detail) {
         if (!this.runStatusEl) return;
-        this.runStatusEl.className = "bd-run-status idle";
+        this.runStatusEl.className = "dbzh3bd-run-status idle";
         this.runTitleEl.textContent = title || t("run.titleIdle");
         this.runDetailEl.textContent = detail || t("run.detailIdle");
         this.runOverallEl.style.width = "0%";
@@ -12623,7 +12624,7 @@ class MiniMaxH3DirectorEditor {
 
     setRunError(message) {
         if (!this.runStatusEl) return;
-        this.runStatusEl.className = "bd-run-status error";
+        this.runStatusEl.className = "dbzh3bd-run-status error";
         this.runTitleEl.textContent = t("run.titleError");
         this.runDetailEl.textContent = message || t("run.detailError");
         if (this.runOverallEl) this.runOverallEl.style.width = "0%";
@@ -12875,10 +12876,10 @@ function findDirectorNode(nodeId) {
 }
 
 const EXTERNAL_GROUP_NODE_TYPES = new Set([
-    "MiniMaxH3DirectorGroupImageToVideo",
-    "MiniMaxH3DirectorGroupReferenceToVideo",
+    "dbzH3DirectorGroupImageToVideo",
+    "dbzH3DirectorGroupReferenceToVideo",
 ]);
-const EXTERNAL_COMBINE_NODE_TYPE = "MiniMaxH3DirectorGroupsCombine";
+const EXTERNAL_COMBINE_NODE_TYPE = "dbzH3DirectorGroupsCombine";
 
 function graphLinkRecord(graph, linkId) {
     if (linkId == null || !graph) return null;
@@ -13253,7 +13254,7 @@ function readExternalGroupSpec(node, graph = null) {
     let refImages = [];
     let refVideos = [];
     let refAudios = [];
-    if (cls === "MiniMaxH3DirectorGroupReferenceToVideo") {
+    if (cls === "dbzH3DirectorGroupReferenceToVideo") {
         // Autogrow: ref_images.ref_image_0 / ref_videos.ref_video_0 / …
         refImages = collectAutogrowSlotRefs(
             g, node, "ref_image", resolveLinkedImageFile,
@@ -13312,8 +13313,8 @@ function combineGroupSlotIndex(name) {
 function isCombineGroupSlot(input) {
     if (!input) return false;
     if (combineGroupSlotIndex(input.name) != null) return true;
-    // Fallback: any MMX_DIR_GROUP input on the combine node.
-    return String(input.type || "") === "MMX_DIR_GROUP";
+    // Fallback: any DBZ_H3_DIR_GROUP input on the combine node.
+    return String(input.type || "") === "DBZ_H3_DIR_GROUP";
 }
 
 /**
@@ -13343,14 +13344,14 @@ function passthroughUpstreamLinkId(node) {
 
 /**
  * A leaf group packer: one node = one group = one segment. Any node emitting
- * MMX_DIR_GROUP counts, so a third-party packer gets its real duration/prompt
+ * DBZ_H3_DIR_GROUP counts, so a third-party packer gets its real duration/prompt
  * instead of falling back to a placeholder.
  */
 function isExternalGroupLeafNode(node) {
     if (!node) return false;
     const cls = String(node.comfyClass || node.type || "");
     if (EXTERNAL_GROUP_NODE_TYPES.has(cls)) return true;
-    return (node.outputs || []).some((o) => String(o?.type || "") === "MMX_DIR_GROUP");
+    return (node.outputs || []).some((o) => String(o?.type || "") === "DBZ_H3_DIR_GROUP");
 }
 
 /** A fan-in: takes group slots and re-emits a group list (ours or third-party). */
@@ -13359,10 +13360,10 @@ function isExternalCombineNode(node) {
     const cls = String(node.comfyClass || node.type || "");
     if (cls === EXTERNAL_COMBINE_NODE_TYPE) return true;
     const takesGroups = (node.inputs || []).some(
-        (i) => String(i?.type || "") === "MMX_DIR_GROUP" || combineGroupSlotIndex(i?.name) != null,
+        (i) => String(i?.type || "") === "DBZ_H3_DIR_GROUP" || combineGroupSlotIndex(i?.name) != null,
     );
     const emitsGroup = (node.outputs || []).some(
-        (o) => String(o?.type || "") === "MMX_DIR_GROUP",
+        (o) => String(o?.type || "") === "DBZ_H3_DIR_GROUP",
     );
     return takesGroups && emitsGroup;
 }
@@ -13492,8 +13493,8 @@ setExternalGroupSpecsProvider(collectExternalGroupChain);
 function notifyDirectorsSyncExternalGroups() {
     const graph = app.graph ?? app.canvas?.graph;
     for (const node of graph?._nodes ?? graph?.nodes ?? []) {
-        if (!isMiniMaxH3DirectorNode(node)) continue;
-        node._minimaxEditor?.syncExternalGroupsTimeline?.();
+        if (!isDbzH3DirectorNode(node)) continue;
+        node._dbzH3Editor?.syncExternalGroupsTimeline?.();
         // The Refine card keeps its own verdict (匹配 / 不匹配); writing the
         // timeline widget does not fire Director.onWidgetChanged, so ask it to
         // re-check now that the card has been rebuilt from the edited group.
@@ -13504,23 +13505,23 @@ function notifyDirectorsSyncExternalGroups() {
 function clearAllDirectorRunStatus() {
     const graph = app.graph ?? app.canvas?.graph;
     for (const node of graph?._nodes ?? graph?.nodes ?? []) {
-        node._minimaxEditor?.clearRunProgress?.();
+        node._dbzH3Editor?.clearRunProgress?.();
     }
 }
 
 /** Old workflows may still list removed output slots (e.g. segment_images). */
-function isMiniMaxH3DirectorNode(node) {
+function isDbzH3DirectorNode(node) {
     const cls = node?.comfyClass || node?.type || "";
-    return cls === "MiniMaxH3Director" || cls === "ComfyMiniMaxH3Director";
+    return cls === "dbzH3Director";
 }
 
 function isDirectorNodeDef(nodeType, nodeData) {
     const cls = nodeType?.comfyClass || nodeData?.name || "";
-    return cls === "MiniMaxH3Director" || cls === "ComfyMiniMaxH3Director";
+    return cls === "dbzH3Director";
 }
 
 function stripDeprecatedDirectorOutputs(node) {
-    if (!isMiniMaxH3DirectorNode(node) || !node.outputs?.length) return;
+    if (!isDbzH3DirectorNode(node) || !node.outputs?.length) return;
     const stale = new Set(["segment_images"]);
     for (let i = node.outputs.length - 1; i >= 0; i--) {
         if (stale.has(node.outputs[i]?.name)) {
@@ -13531,7 +13532,7 @@ function stripDeprecatedDirectorOutputs(node) {
 
 /** Reorder legacy output links after slot layout changes. */
 function migrateDirectorOutputLinks(node) {
-    if (!isMiniMaxH3DirectorNode(node)) return;
+    if (!isDbzH3DirectorNode(node)) return;
     const graph = app.graph ?? app.canvas?.graph;
     const links = graph?.links;
     if (!links?.length) return;
@@ -13569,31 +13570,31 @@ function normalizeDirectorOutputs(node) {
 }
 
 app.registerExtension({
-    name: "ComfyUI.MiniMaxH3DirectorPlugin",
+    name: "ComfyUI.dbzH3DirectorPlugin",
     async setup() {
         installDirectorClipboardGuard();
         const flushDirectors = () => {
             const graph = app.graph ?? app.canvas?.graph;
             for (const node of graph?._nodes ?? graph?.nodes ?? []) {
-                node._minimaxEditor?.flushTimelineSync?.();
+                node._dbzH3Editor?.flushTimelineSync?.();
             }
         };
-        if (app.queuePrompt && !app.queuePrompt._minimaxPatched) {
+        if (app.queuePrompt && !app.queuePrompt._dbzH3Patched) {
             const orig = app.queuePrompt.bind(app);
             app.queuePrompt = function (...args) {
                 flushDirectors();
                 clearAllDirectorRunStatus();
                 return orig(...args);
             };
-            app.queuePrompt._minimaxPatched = true;
+            app.queuePrompt._dbzH3Patched = true;
         }
 
-        api.addEventListener("minimax_director_progress", ({ detail }) => {
-            findDirectorNode(detail?.node_id)?._minimaxEditor?.setRunProgress?.(detail);
+        api.addEventListener("dbz_h3_director_progress", ({ detail }) => {
+            findDirectorNode(detail?.node_id)?._dbzH3Editor?.setRunProgress?.(detail);
         });
 
-        api.addEventListener("minimax_director_preview", ({ detail }) => {
-            const editor = findDirectorNode(detail?.node_id)?._minimaxEditor;
+        api.addEventListener("dbz_h3_director_preview", ({ detail }) => {
+            const editor = findDirectorNode(detail?.node_id)?._dbzH3Editor;
             if (!editor) return;
             if (editor.isImageBatch?.()) {
                 setImageBatchPreview(
@@ -13617,7 +13618,7 @@ app.registerExtension({
         api.addEventListener("executing", ({ detail }) => {
             if (detail == null) return;
             const node = findDirectorNode(detail);
-            const editor = node?._minimaxEditor;
+            const editor = node?._dbzH3Editor;
             if (!editor) return;
             editor.flushTimelineSync?.();
             editor.clearLiveSamplePreview?.();
@@ -13653,8 +13654,8 @@ app.registerExtension({
 
         api.addEventListener("execution_error", ({ detail }) => {
             const node = findDirectorNode(detail?.node_id);
-            if (node?._minimaxEditor) {
-                node._minimaxEditor.setRunError(detail?.exception_message || t("executing.error"));
+            if (node?._dbzH3Editor) {
+                node._dbzH3Editor.setRunError(detail?.exception_message || t("executing.error"));
             }
         });
 
@@ -13662,13 +13663,13 @@ app.registerExtension({
         setTimeout(patchDirectorDomWidgetLayout, 500);
     },
     async loadedGraphNode(node) {
-        if (!isMiniMaxH3DirectorNode(node)) return;
+        if (!isDbzH3DirectorNode(node)) return;
         normalizeDirectorOutputs(node);
         pruneDirectorDomWidgets(node);
-        if (!node._minimaxDomWidget) return;
+        if (!node._dbzH3DomWidget) return;
         applyDirectorConfigureRestore(node, node._mmxSavedConfigureData);
         ensureDirectorDomWidgetWidth(node);
-        bindDirectorDomWidgetSizing(node, node._minimaxDomWidget, () => node._minimaxEditor);
+        bindDirectorDomWidgetSizing(node, node._dbzH3DomWidget, () => node._dbzH3Editor);
         const editor = initDirectorEditor(node);
         editor?.scheduleRender?.();
         // Workflow size is already on node.size — settle fill after widgets arrange.
@@ -13676,7 +13677,7 @@ app.registerExtension({
     },
     async getCustomWidgets() {
         return {
-            BDGROUP(node, inputName, inputData) {
+            DBZ_H3_GROUP_HEADER(node, inputName, inputData) {
                 const w = makeGroupHeaderWidget(inputName, inputData);
                 if (!node.widgets) node.widgets = [];
                 node.widgets.push(w);
@@ -13689,7 +13690,7 @@ app.registerExtension({
         // Any node that can emit a Director group list (our packers, the Combine,
         // and third-party packers declaring the same socket type).
         const emitsGroups = Array.isArray(nodeData?.output)
-            && nodeData.output.some((type) => String(type || "").split(",").includes("MMX_DIR_GROUP"));
+            && nodeData.output.some((type) => String(type || "").split(",").includes("DBZ_H3_DIR_GROUP"));
         if (EXTERNAL_GROUP_NODE_TYPES.has(cls) || cls === EXTERNAL_COMBINE_NODE_TYPE || emitsGroups) {
             const onConnectionsChange = nodeType.prototype.onConnectionsChange;
             nodeType.prototype.onConnectionsChange = function (...args) {
@@ -13741,8 +13742,8 @@ app.registerExtension({
         }
 
         if (!isDirectorNodeDef(nodeType, nodeData)) return;
-        if (nodeType.prototype._minimaxDirectorPatched) return;
-        nodeType.prototype._minimaxDirectorPatched = true;
+        if (nodeType.prototype._dbzH3DirectorPatched) return;
+        nodeType.prototype._dbzH3DirectorPatched = true;
 
         const onCreated = nodeType.prototype.onNodeCreated;
         nodeType.prototype.onNodeCreated = function () {
@@ -13765,29 +13766,29 @@ app.registerExtension({
             }
 
             const container = document.createElement("div");
-            container.className = "mmx-host";
+            container.className = "dbzh3-host";
             container.style.minHeight = `${getDirectorUiHeight(null)}px`;
             container.style.setProperty("--comfy-widget-min-height", `${getDirectorUiHeight(null)}px`);
             const self = this;
             const widget = this.addDOMWidget(DIRECTOR_DOM_WIDGET_NAME, "director", container, {
                 getValue: () => "",
                 setValue: () => {},
-                getMinHeight: () => getDirectorUiHeight(self._minimaxEditor),
+                getMinHeight: () => getDirectorUiHeight(self._dbzH3Editor),
                 hideOnZoom: false,
                 onDraw() {
-                    if (self._minimaxEditor?.isPlaying) return;
+                    if (self._dbzH3Editor?.isPlaying) return;
                     ensureDirectorDomWidgetWidth(self);
                 },
                 afterResize: () => {
-                    if (self._minimaxEditor?.isPlaying || self._minimaxEditor?._pauseSettling) return;
+                    if (self._dbzH3Editor?.isPlaying || self._dbzH3Editor?._pauseSettling) return;
                     ensureDirectorDomWidgetWidth(self);
-                    self._minimaxEditor?.onNodeResize?.();
+                    self._dbzH3Editor?.onNodeResize?.();
                 },
             });
-            bindDirectorDomWidgetSizing(self, widget, () => self._minimaxEditor);
+            bindDirectorDomWidgetSizing(self, widget, () => self._dbzH3Editor);
             widget.element = container;
             ensureDirectorDomWidgetWidth(self);
-            self._minimaxDomWidget = widget;
+            self._dbzH3DomWidget = widget;
             finalizeDirectorWidgetOrder(self);
 
             setTimeout(() => {
@@ -13801,8 +13802,8 @@ app.registerExtension({
         nodeType.prototype.onResize = function (size) {
             ensureDirectorDomWidgetWidth(this);
             const out = onResize?.apply(this, arguments);
-            if (!this._minimaxEditor?.isPlaying && !this._minimaxEditor?._pauseSettling) {
-                this._minimaxEditor?.onNodeResize?.(size);
+            if (!this._dbzH3Editor?.isPlaying && !this._dbzH3Editor?._pauseSettling) {
+                this._dbzH3Editor?.onNodeResize?.(size);
             }
             return out;
         };
@@ -13813,8 +13814,8 @@ app.registerExtension({
             const out = onSelected?.apply(this, arguments);
             // Reselect often lands after graph zoom/layout changes — settle redraw
             // fixes thumbs that were stretched from a mismatched canvas CSS box.
-            this._minimaxEditor?.scheduleSettleRender?.();
-            this._minimaxEditor?.syncExternalGroupsTimeline?.();
+            this._dbzH3Editor?.scheduleSettleRender?.();
+            this._dbzH3Editor?.syncExternalGroupsTimeline?.();
             return out;
         };
 
@@ -13826,7 +13827,7 @@ app.registerExtension({
             lockDirectorSampleSnap(this, 400);
             lockDirectorSigmasInput(this);
             const out = onConnectionsChange?.apply(this, args);
-            this._minimaxEditor?.syncExternalGroupsTimeline?.();
+            this._dbzH3Editor?.syncExternalGroupsTimeline?.();
             if (this._mmxPendingConfigureRestore) {
                 syncDirectorSchedulerWidgets(this, { restore: false });
             } else {
@@ -13847,7 +13848,7 @@ app.registerExtension({
         const onDeselected = nodeType.prototype.onDeselected;
         nodeType.prototype.onDeselected = function () {
             const out = onDeselected?.apply(this, arguments);
-            if (this._minimaxEditor?.isPlaying) this._minimaxEditor._stopPlay();
+            if (this._dbzH3Editor?.isPlaying) this._dbzH3Editor._stopPlay();
             return out;
         };
 
@@ -13870,7 +13871,7 @@ app.registerExtension({
             setTimeout(() => {
                 finishDirectorConfigureRestore(this);
                 syncDirectorSchedulerWidgets(this, { restore: false });
-                const ed = initDirectorEditor(this) || this._minimaxEditor;
+                const ed = initDirectorEditor(this) || this._dbzH3Editor;
                 if (!ed) return;
                 const initTotal = Math.max(0, parseInt(ed.totalFramesWidget?.value || 124, 10));
                 const initFps = coerceTimelineFps(ed.frameRateWidget?.value || 24);

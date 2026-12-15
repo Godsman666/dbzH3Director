@@ -1,8 +1,8 @@
-# dbzH3Director fork: distribution metadata adjusted; upstream execution is unchanged.
+# dbzH3Director fork: independent node identifiers, interface, routes and cache.
 [project]
 name = "dbz-h3-director"
-description = "dbzH3Director distribution of the AIMixer MiniMax H3 Director plugin."
-version = "1.0.0"
+description = "Independent H3 timeline nodes for ComfyUI, derived from AIMixer MiniMax H3 Director."
+version = "1.1.0"
 license = {file = "LICENSE"}
 requires-python = ">=3.10"
 classifiers = [

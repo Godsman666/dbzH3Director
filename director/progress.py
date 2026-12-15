@@ -1,10 +1,11 @@
-"""WebSocket progress updates for MiniMax H3 Director multi-segment runs."""
+# Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
+"""WebSocket progress updates for dbzH3Director multi-segment runs."""
 
 from __future__ import annotations
 
 import logging
 
-log = logging.getLogger("ComfyUI-MiniMaxH3-Director.director")
+log = logging.getLogger("dbzH3Director.director")
 
 DIRECTOR_PHASES = (
     "prepare",
@@ -97,7 +98,7 @@ def report_director_progress(
 
         srv = PromptServer.instance
         if srv:
-            srv.send_sync("minimax_director_progress", payload, srv.client_id)
+            srv.send_sync("dbz_h3_director_progress", payload, srv.client_id)
             srv.send_progress_text("", str(node_id))
     except Exception as exc:
         log.debug("Director progress send skipped: %s", exc)
@@ -150,7 +151,7 @@ def report_director_segment_preview(
 
         srv = PromptServer.instance
         if srv:
-            srv.send_sync("minimax_director_preview", payload, srv.client_id)
+            srv.send_sync("dbz_h3_director_preview", payload, srv.client_id)
     except Exception as exc:
         log.debug("Director preview send skipped: %s", exc)
 

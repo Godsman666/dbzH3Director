@@ -1,9 +1,10 @@
+# Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
 """Graph packer nodes: Image to Video / Reference to Video groups for Director."""
 
 from __future__ import annotations
 
 from ..director.external_groups import (
-    MMX_DIR_GROUP,
+    DBZ_H3_DIR_GROUP,
     pack_i2v_group,
     pack_r2v_group,
 )
@@ -13,7 +14,7 @@ from ..lib.ref_audios import MAX_REFERENCE_AUDIOS
 from ..lib.ref_images import MAX_REFERENCE_IMAGES
 from ..lib.ref_videos import MAX_REFERENCE_VIDEOS
 
-_CATEGORY = "MiniMaxH3/Director Groups"
+_CATEGORY = "大冰子导演台/素材分组"
 _REF_IMAGE_SIZE_TOOLTIP = (
     "Per-group ref sizing (Director reads this). "
     "match: downscale to the generation pixel area. "
@@ -135,7 +136,7 @@ class MiniMaxH3DirectorGroupImageToVideo:
     def INPUT_TYPES(cls):
         return _i2v_inputs()
 
-    RETURN_TYPES = (MMX_DIR_GROUP,)
+    RETURN_TYPES = (DBZ_H3_DIR_GROUP,)
     RETURN_NAMES = ("group",)
     FUNCTION = "pack"
     CATEGORY = _CATEGORY
@@ -201,7 +202,7 @@ def _combine_groups(groups_map) -> list:
 
 
 if comfy_io is not None:
-    _MMXDirGroup = comfy_io.Custom(MMX_DIR_GROUP)
+    _MMXDirGroup = comfy_io.Custom(DBZ_H3_DIR_GROUP)
 
     class MiniMaxH3DirectorGroupReferenceToVideo(comfy_io.ComfyNode):
         """Pack one R2V group — Autogrow refs (same UX as official MiniMaxH3ReferenceToVideo)."""
@@ -209,8 +210,8 @@ if comfy_io is not None:
         @classmethod
         def define_schema(cls):
             return comfy_io.Schema(
-                node_id="MiniMaxH3DirectorGroupReferenceToVideo",
-                display_name="MiniMax H3 Director Group (Reference to Video)",
+                node_id="dbzH3DirectorGroupReferenceToVideo",
+                display_name="dbzH3Director Group (Reference to Video)",
                 category=_CATEGORY,
                 description=(
                     "Pack one MiniMax H3 Reference to Video group for Director.r2v_groups. "
@@ -331,8 +332,8 @@ if comfy_io is not None:
         @classmethod
         def define_schema(cls):
             return comfy_io.Schema(
-                node_id="MiniMaxH3DirectorGroupsCombine",
-                display_name="MiniMax H3 Director Groups Combine",
+                node_id="dbzH3DirectorGroupsCombine",
+                display_name="dbzH3Director Groups Combine",
                 category=_CATEGORY,
                 description=(
                     "Combine multiple Director Group outputs into one list for the Director. "
@@ -418,7 +419,7 @@ else:
                 "optional": opts,
             }
 
-        RETURN_TYPES = (MMX_DIR_GROUP,)
+        RETURN_TYPES = (DBZ_H3_DIR_GROUP,)
         RETURN_NAMES = ("group",)
         FUNCTION = "pack"
         CATEGORY = _CATEGORY
@@ -442,12 +443,12 @@ else:
         @classmethod
         def INPUT_TYPES(cls):
             opts = {
-                f"group_{i}": (MMX_DIR_GROUP, {"tooltip": f"Group slot {i}."})
+                f"group_{i}": (DBZ_H3_DIR_GROUP, {"tooltip": f"Group slot {i}."})
                 for i in range(cls._MAX_SLOTS)
             }
             return {"required": {}, "optional": opts}
 
-        RETURN_TYPES = (MMX_DIR_GROUP,)
+        RETURN_TYPES = (DBZ_H3_DIR_GROUP,)
         RETURN_NAMES = ("groups",)
         FUNCTION = "combine"
         CATEGORY = _CATEGORY

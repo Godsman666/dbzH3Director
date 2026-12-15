@@ -1,4 +1,5 @@
-/** LLM prompt enhancer panel for MiniMax H3 Director (Ollama / Zhipu). */
+// Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
+/** LLM prompt enhancer panel for dbzH3Director (Ollama / Zhipu). */
 
 import { api } from "../../scripts/api.js";
 import { resolveTaskKey, taskUsesReferenceImages, taskUsesReferenceVideo } from "./minimax_gen_timeline.js";
@@ -70,30 +71,30 @@ function normalizeOpenAiCompatMode(mode) {
 }
 
 function ensurePeStyles() {
-    if (document.getElementById("minimax-pe-styles")) return;
+    if (document.getElementById("dbzh3pe-styles")) return;
     const style = document.createElement("style");
-    style.id = "minimax-pe-styles";
+    style.id = "dbzh3pe-styles";
     style.textContent = `
-@keyframes minimax-pe-pulse { 0%,100%{opacity:1} 50%{opacity:.65} }
-.minimax-pe-loading { animation: minimax-pe-pulse 1.2s ease-in-out infinite !important; }
-.minimax-pe-label { font-size: 11px; color: #b8c0d0; flex-shrink: 0; white-space: nowrap; }
-.minimax-pe-input, .minimax-pe-select {
+@keyframes dbzh3pe-pulse { 0%,100%{opacity:1} 50%{opacity:.65} }
+.dbzh3pe-loading { animation: dbzh3pe-pulse 1.2s ease-in-out infinite !important; }
+.dbzh3pe-label { font-size: 11px; color: #b8c0d0; flex-shrink: 0; white-space: nowrap; }
+.dbzh3pe-input, .dbzh3pe-select {
     font-size: 11px; line-height: 1.35; min-height: 28px; box-sizing: border-box;
     background: #12151b; color: #e8ecf4; border: 1px solid #2a3140; border-radius: 4px;
 }
-.minimax-pe-input { padding: 5px 8px; }
-.minimax-pe-select { padding: 4px 8px; cursor: pointer; }
-.minimax-pe-btn-sm {
+.dbzh3pe-input { padding: 5px 8px; }
+.dbzh3pe-select { padding: 4px 8px; cursor: pointer; }
+.dbzh3pe-btn-sm {
     font-size: 11px; line-height: 1.35; min-height: 28px; box-sizing: border-box;
     background: #252a34; color: #e8ecf4; border: 1px solid #2a3140; border-radius: 4px;
     padding: 4px 10px; cursor: pointer; flex-shrink: 0; white-space: nowrap;
 }
-.minimax-pe-api-row { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
-.minimax-pe-api-row .minimax-pe-select { flex: 0 1 38%; min-width: 132px; max-width: 220px; }
-.minimax-pe-api-row .minimax-pe-input { flex: 1 1 120px; min-width: 0; }
-.minimax-pe-options-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
-.minimax-pe-check-item { display: flex; gap: 4px; align-items: center; }
-.minimax-pe-check-item span { font-size: 11px; color: #b8c0d0; }
+.dbzh3pe-api-row { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
+.dbzh3pe-api-row .dbzh3pe-select { flex: 0 1 38%; min-width: 132px; max-width: 220px; }
+.dbzh3pe-api-row .dbzh3pe-input { flex: 1 1 120px; min-width: 0; }
+.dbzh3pe-options-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.dbzh3pe-check-item { display: flex; gap: 4px; align-items: center; }
+.dbzh3pe-check-item span { font-size: 11px; color: #b8c0d0; }
 `;
     document.head.appendChild(style);
 }
@@ -111,7 +112,7 @@ function swallowKeys(input) {
 }
 
 async function fetchImageB64(imageFile) {
-    const resp = await api.fetchApi("/minimax/director/image_b64", {
+    const resp = await api.fetchApi("/dbz/h3/director/image_b64", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ imageFile }),
@@ -191,7 +192,7 @@ export function mountPromptEnhancerPanel(editor, parentEl) {
             activeBtn.textContent = label;
             activeBtn.style.background = "#d97706";
             activeBtn.style.cursor = "wait";
-            activeBtn.classList.add("minimax-pe-loading");
+            activeBtn.classList.add("dbzh3pe-loading");
         } else {
             pe.enhanceCurrentBtn.textContent = "扩写当前提示词";
             pe.enhanceAllBtn.textContent = "扩写全部提示词";
@@ -199,8 +200,8 @@ export function mountPromptEnhancerPanel(editor, parentEl) {
             pe.enhanceAllBtn.style.background = "#6366f1";
             pe.enhanceCurrentBtn.style.cursor = "pointer";
             pe.enhanceAllBtn.style.cursor = "pointer";
-            pe.enhanceCurrentBtn.classList.remove("minimax-pe-loading");
-            pe.enhanceAllBtn.classList.remove("minimax-pe-loading");
+            pe.enhanceCurrentBtn.classList.remove("dbzh3pe-loading");
+            pe.enhanceAllBtn.classList.remove("dbzh3pe-loading");
         }
     };
 
@@ -222,10 +223,10 @@ export function mountPromptEnhancerPanel(editor, parentEl) {
         "按 MiniMax H3 官方 task 模板扩写短提示词。「当前」仅扩写选中片段/全局；「全部」在分段模式下依次扩写各片段。"));
 
     const fmtRow = el({});
-    fmtRow.className = "minimax-pe-api-row";
-    fmtRow.appendChild(el({}, "API:", "span")).className = "minimax-pe-label";
+    fmtRow.className = "dbzh3pe-api-row";
+    fmtRow.appendChild(el({}, "API:", "span")).className = "dbzh3pe-label";
     pe.apiSelect = document.createElement("select");
-    pe.apiSelect.className = "minimax-pe-select";
+    pe.apiSelect.className = "dbzh3pe-select";
     for (const [val, label] of [
         [API_OLLAMA, "Ollama (/api/chat)"],
         [API_ZHIPU, "智谱 GLM (/paas/v4/chat)"],
@@ -238,7 +239,7 @@ export function mountPromptEnhancerPanel(editor, parentEl) {
     pe.urlInput = document.createElement("input");
     pe.urlInput.type = "text";
     pe.urlInput.placeholder = DEFAULT_LLM_URL;
-    pe.urlInput.className = "minimax-pe-input";
+    pe.urlInput.className = "dbzh3pe-input";
     pe.urlInput.oninput = () => {
         pe.apiSelect.value = inferApiFormat(pe.urlInput.value, pe.apiSelect.value);
         pe.updateApiFormatUI();
@@ -259,7 +260,7 @@ export function mountPromptEnhancerPanel(editor, parentEl) {
     fmtRow.appendChild(pe.apiSelect);
     fmtRow.appendChild(pe.urlInput);
     pe.refreshBtn = el({}, "刷新模型", "button");
-    pe.refreshBtn.className = "minimax-pe-btn-sm";
+    pe.refreshBtn.className = "dbzh3pe-btn-sm";
     pe.refreshBtn.onclick = () => pe.fetchModels();
     fmtRow.appendChild(pe.refreshBtn);
     pe.visionBadge = el({ fontSize: "9px", color: "#4ade80", flexShrink: "0", display: "none" });
@@ -267,9 +268,9 @@ export function mountPromptEnhancerPanel(editor, parentEl) {
     pe.body.appendChild(fmtRow);
 
     const compatRow = el({ display: "none", gap: "6px", alignItems: "center" });
-    compatRow.appendChild(el({}, "OpenAI 特性:", "span")).className = "minimax-pe-label";
+    compatRow.appendChild(el({}, "OpenAI 特性:", "span")).className = "dbzh3pe-label";
     pe.compatSelect = document.createElement("select");
-    pe.compatSelect.className = "minimax-pe-select";
+    pe.compatSelect.className = "dbzh3pe-select";
     Object.assign(pe.compatSelect.style, { flex: "1" });
     for (const [val, label] of [
         [OPENAI_COMPAT_STANDARD, "标准"],
@@ -290,12 +291,12 @@ export function mountPromptEnhancerPanel(editor, parentEl) {
 
     const keyRow = el({ display: "flex", gap: "6px", alignItems: "center" });
     keyRow.dataset.r = "pe-key-row";
-    keyRow.appendChild(el({}, "API Key:", "span")).className = "minimax-pe-label";
+    keyRow.appendChild(el({}, "API Key:", "span")).className = "dbzh3pe-label";
     pe.apiKeyInput = document.createElement("input");
     pe.apiKeyInput.type = "password";
     pe.apiKeyInput.placeholder = "智谱 API Key";
     pe.apiKeyInput.autocomplete = "off";
-    pe.apiKeyInput.className = "minimax-pe-input";
+    pe.apiKeyInput.className = "dbzh3pe-input";
     Object.assign(pe.apiKeyInput.style, { flex: "1" });
     pe.apiKeyInput.oninput = () => pe.syncToWidgets();
     swallowKeys(pe.apiKeyInput);
@@ -304,25 +305,25 @@ export function mountPromptEnhancerPanel(editor, parentEl) {
     pe.body.appendChild(keyRow);
 
     const modelRow = el({ display: "flex", gap: "6px", alignItems: "center" });
-    modelRow.appendChild(el({}, "模型:", "span")).className = "minimax-pe-label";
+    modelRow.appendChild(el({}, "模型:", "span")).className = "dbzh3pe-label";
     pe.modelInput = document.createElement("input");
     pe.modelInput.type = "text";
     pe.modelInput.placeholder = DEFAULT_LLM_MODEL;
-    pe.modelInput.className = "minimax-pe-input";
+    pe.modelInput.className = "dbzh3pe-input";
     Object.assign(pe.modelInput.style, { flex: "1" });
     pe.modelInput.oninput = () => pe.syncToWidgets();
     swallowKeys(pe.modelInput);
     modelRow.appendChild(pe.modelInput);
     pe.modelList = document.createElement("datalist");
-    pe.modelList.id = `minimax-pe-models-${editor.node.id}`;
+    pe.modelList.id = `dbzh3pe-models-${editor.node.id}`;
     pe.modelInput.setAttribute("list", pe.modelList.id);
     modelRow.appendChild(pe.modelList);
     pe.body.appendChild(modelRow);
 
     const langRow = el({ display: "flex", gap: "6px", alignItems: "center" });
-    langRow.appendChild(el({}, "扩写语言:", "span")).className = "minimax-pe-label";
+    langRow.appendChild(el({}, "扩写语言:", "span")).className = "dbzh3pe-label";
     pe.langSelect = document.createElement("select");
-    pe.langSelect.className = "minimax-pe-select";
+    pe.langSelect.className = "dbzh3pe-select";
     Object.assign(pe.langSelect.style, { flex: "1" });
     for (const [val, label] of [
         [OUTPUT_LANGUAGE_ZH, "中文（简体中文）"],
@@ -349,9 +350,9 @@ export function mountPromptEnhancerPanel(editor, parentEl) {
         + "多段任务会每段各调用一次 LLM，耗时会增加。";
 
     const optionsRow = el({});
-    optionsRow.className = "minimax-pe-options-row";
+    optionsRow.className = "dbzh3pe-options-row";
     const detailItem = el({});
-    detailItem.className = "minimax-pe-check-item";
+    detailItem.className = "dbzh3pe-check-item";
     pe.detailCheck = document.createElement("input");
     pe.detailCheck.type = "checkbox";
     pe.detailCheck.checked = false;
@@ -366,7 +367,7 @@ export function mountPromptEnhancerPanel(editor, parentEl) {
     optionsRow.appendChild(detailItem);
 
     const autoItem = el({ cursor: "help" });
-    autoItem.className = "minimax-pe-check-item";
+    autoItem.className = "dbzh3pe-check-item";
     autoItem.title = AUTO_ENHANCE_TIP;
     pe.autoCheck = document.createElement("input");
     pe.autoCheck.type = "checkbox";
@@ -380,7 +381,7 @@ export function mountPromptEnhancerPanel(editor, parentEl) {
     optionsRow.appendChild(autoItem);
 
     pe.unloadWrap = el({});
-    pe.unloadWrap.className = "minimax-pe-check-item";
+    pe.unloadWrap.className = "dbzh3pe-check-item";
     pe.unloadCheck = document.createElement("input");
     pe.unloadCheck.type = "checkbox";
     pe.unloadCheck.onchange = () => pe.syncToWidgets();
@@ -513,7 +514,7 @@ export function mountPromptEnhancerPanel(editor, parentEl) {
             pe.apiSelect.value = inferApiFormat(llmUrl, pe.apiSelect.value);
             pe.updateApiFormatUI();
             if (!silent) pe.setStatus("正在获取模型列表…", "loading");
-            const resp = await api.fetchApi("/minimax/director/enhance_models", {
+            const resp = await api.fetchApi("/dbz/h3/director/enhance_models", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -545,7 +546,7 @@ export function mountPromptEnhancerPanel(editor, parentEl) {
         const task = resolveTaskKey(editor.getTaskKey?.() || "rv2v");
         const outputLanguage = resolveOutputLanguage(pe);
         try {
-            const resp = await api.fetchApi("/minimax/director/get_template", {
+            const resp = await api.fetchApi("/dbz/h3/director/get_template", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ task_type: task, output_language: outputLanguage }),
@@ -638,7 +639,7 @@ export function mountPromptEnhancerPanel(editor, parentEl) {
         const isOllama = pe.apiSelect?.value === API_OLLAMA;
         const sourceFrameCount = isOllama ? 2 : 3;
         if (videoFile && editor.getDirectorMode?.() === "video") {
-            const resp = await api.fetchApi("/minimax/director/extract_frames", {
+            const resp = await api.fetchApi("/dbz/h3/director/extract_frames", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -673,7 +674,7 @@ export function mountPromptEnhancerPanel(editor, parentEl) {
             const rv = refsBlock?.referenceVideo || global.referenceVideo || {};
             const refVid = rv.videoFile || rv.fileName;
             if (refVid) {
-                const resp = await api.fetchApi("/minimax/director/extract_frames", {
+                const resp = await api.fetchApi("/dbz/h3/director/extract_frames", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
@@ -701,7 +702,7 @@ export function mountPromptEnhancerPanel(editor, parentEl) {
         } catch (e) {
             console.warn("[MiniMax H3 PE] vision collect failed:", e);
         }
-        const resp = await api.fetchApi("/minimax/director/enhance", {
+        const resp = await api.fetchApi("/dbz/h3/director/enhance", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -856,7 +857,7 @@ export function mountPromptEnhancerPanel(editor, parentEl) {
         }
         pe.setStatus("正在卸载模型…", "loading");
         try {
-            const resp = await api.fetchApi("/minimax/director/unload_model", {
+            const resp = await api.fetchApi("/dbz/h3/director/unload_model", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -905,7 +906,7 @@ export function getPromptEnhancerPanelHeight(editor) {
 }
 
 export function registerDirectorPromptEnhancerEvents(findDirectorNode) {
-    api.addEventListener("minimax_director_enhanced", ({ detail }) => {
-        findDirectorNode(detail?.node)?._minimaxEditor?._promptEnhancer?.handleServerEnhanced?.(detail);
+    api.addEventListener("dbz_h3_director_enhanced", ({ detail }) => {
+        findDirectorNode(detail?.node)?._dbzH3Editor?._promptEnhancer?.handleServerEnhanced?.(detail);
     });
 }

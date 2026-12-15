@@ -1,3 +1,4 @@
+# Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
 """First/last-frame (fl2v) timeline → DirectorPlan.
 
 Preferred schema: timeline.shots[] — each shot is one sampling group:
@@ -21,7 +22,7 @@ import torch
 from ..lib.image_prep import assert_minimax_canvas, fit_canvas, fit_video_long_edge, resolve_output_dimensions
 from ..lib.task_prompts import resolve_task_key, task_type_option_label, TASK_PROMPT_BY_KEY
 
-log = logging.getLogger("ComfyUI-MiniMaxH3-Director.director.fl2v")
+log = logging.getLogger("dbzH3Director.director.fl2v")
 
 MIN_FL2V_FRAMES = 5
 DEFAULT_FL2V_FRAMES = 124
@@ -559,7 +560,7 @@ def build_fl2v_director_plan(
     if run_sel is not None:
         if not any(int(s["source_index"]) in run_sel for s in shots):
             raise ValueError(
-                "MiniMax H3 Director: 「选择运行」已开启，但未勾选任何首尾帧组。"
+                "dbzH3Director: 「选择运行」已开启，但未勾选任何首尾帧组。"
                 "请勾选至少一组再执行。"
             )
 
@@ -704,7 +705,7 @@ def build_fl2v_director_plan(
         )
     if run_sel is not None and not selected_plan_indices:
         raise ValueError(
-            "MiniMax H3 Director: 「选择运行」已开启，但未勾选任何首尾帧组。"
+            "dbzH3Director: 「选择运行」已开启，但未勾选任何首尾帧组。"
             "请勾选至少一组再执行。"
         )
 

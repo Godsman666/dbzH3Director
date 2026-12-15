@@ -1,4 +1,5 @@
-"""Graph packer: Refine / upscale config for MiniMax H3 Director.refine."""
+# Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
+"""Graph packer: Refine / upscale config for dbzH3Director.refine."""
 
 from __future__ import annotations
 
@@ -11,7 +12,7 @@ from ..director.refine_pack import (
     DEFAULT_UPSCALE_MEGAPIXELS,
     FOLLOW_DIRECTOR_ASPECT,
     MAX_REFINE_PASSES,
-    MMX_DIR_REFINE,
+    DBZ_H3_DIR_REFINE,
     REFINE_MODES,
     SEED_MODES,
     UPSCALE_METHODS,
@@ -19,7 +20,7 @@ from ..director.refine_pack import (
     pack_refine,
 )
 
-_CATEGORY = "MiniMaxH3"
+_CATEGORY = "大冰子导演台"
 
 
 class MiniMaxH3DirectorRefine:
@@ -285,12 +286,12 @@ class MiniMaxH3DirectorRefine:
         # Skip combo/min checks so old workflows (target_width=0 → aspect_ratio) can load.
         return True
 
-    RETURN_TYPES = (MMX_DIR_REFINE, "INT", "INT")
+    RETURN_TYPES = (DBZ_H3_DIR_REFINE, "INT", "INT")
     RETURN_NAMES = ("refine", "width", "height")
     FUNCTION = "pack"
     CATEGORY = _CATEGORY
     DESCRIPTION = (
-        "MiniMax H3 Director Refine: connect to Director.refine. "
+        "dbzH3Director Refine: connect to Director.refine. "
         "Director.images is the refined / upscaled result; "
         "Director.images_pre_refine is the first-pass video (before second sample). "
         "Second sample uses SIGMAS from BasicScheduler / ManualSigmas. "

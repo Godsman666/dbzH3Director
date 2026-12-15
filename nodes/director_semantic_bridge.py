@@ -1,15 +1,16 @@
-"""Graph packer: Semantic Bridge for MiniMax H3 Director.semantic_bridge."""
+# Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
+"""Graph packer: Semantic Bridge for dbzH3Director.semantic_bridge."""
 
 from __future__ import annotations
 
 from ..director.semantic_bridge import (
     DEFAULT_ALPHA,
-    MMX_DIR_SEMANTIC_BRIDGE,
+    DBZ_H3_DIR_SEMANTIC_BRIDGE,
     list_semantic_bridge_adapters,
     pack_semantic_bridge,
 )
 
-_CATEGORY = "MiniMaxH3"
+_CATEGORY = "大冰子导演台"
 
 
 class MiniMaxH3DirectorSemanticBridge:
@@ -67,7 +68,7 @@ class MiniMaxH3DirectorSemanticBridge:
             },
         }
 
-    RETURN_TYPES = (MMX_DIR_SEMANTIC_BRIDGE,)
+    RETURN_TYPES = (DBZ_H3_DIR_SEMANTIC_BRIDGE,)
     RETURN_NAMES = ("semantic_bridge",)
     FUNCTION = "pack"
     CATEGORY = _CATEGORY

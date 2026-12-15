@@ -1,5 +1,5 @@
 {
-  "id": "minimax-h3-director-fl2v",
+  "id": "dbz-h3-director-fl2v",
   "revision": 0,
   "last_node_id": 11,
   "last_link_id": 11,
@@ -221,7 +221,7 @@
     },
     {
       "id": 5,
-      "type": "MiniMaxH3Director",
+      "type": "dbzH3Director",
       "pos": [
         -280,
         80
@@ -272,7 +272,7 @@
         },
         {
           "name": "bd_grp_sample",
-          "type": "BDGROUP",
+          "type": "DBZ_H3_GROUP_HEADER",
           "widget": {
             "name": "bd_grp_sample"
           },
@@ -344,7 +344,7 @@
         },
         {
           "name": "bd_grp_advanced",
-          "type": "BDGROUP",
+          "type": "DBZ_H3_GROUP_HEADER",
           "widget": {
             "name": "bd_grp_advanced"
           },
@@ -392,7 +392,7 @@
         },
         {
           "name": "bd_grp_perf",
-          "type": "BDGROUP",
+          "type": "DBZ_H3_GROUP_HEADER",
           "widget": {
             "name": "bd_grp_perf"
           },
@@ -462,7 +462,7 @@
         }
       ],
       "properties": {
-        "Node name for S&R": "MiniMaxH3Director"
+        "Node name for S&R": "dbzH3Director"
       },
       "widgets_values": [
         "fl2v — 首尾帧生视频(First-Last Frame)",
@@ -597,7 +597,7 @@
         "Node name for S&R": "SaveVideo"
       },
       "widgets_values": [
-        "video/MiniMaxH3_Director_fl2v",
+        "video/dbzH3Director_fl2v",
         "auto",
         "auto"
       ]
@@ -720,10 +720,10 @@
       "mode": 0,
       "inputs": [],
       "outputs": [],
-      "title": "MiniMax H3 Director · fl2v",
+      "title": "dbzH3Director · fl2v",
       "properties": {},
       "widgets_values": [
-        "## MiniMax H3 Director — 首尾帧 (fl2v)\n\n1. 加载与 t2v 相同的 fl2va UNET / CLIP / VAE\n2. 在导演台点 **添加一组**：上传 **首帧**（必传）、**尾帧**（可选；空=图生视频）\n3. 可添加多组；每组时长独立，总时长=各组之和\n4. 正向提示词写中间运动过程 → Queue Prompt\n\n帧数会按 17k+5 网格对齐（如 124）。\n"
+        "## dbzH3Director — 首尾帧 (fl2v)\n\n1. 加载与 t2v 相同的 fl2va UNET / CLIP / VAE\n2. 在导演台点 **添加一组**：上传 **首帧**（必传）、**尾帧**（可选；空=图生视频）\n3. 可添加多组；每组时长独立，总时长=各组之和\n4. 正向提示词写中间运动过程 → Queue Prompt\n\n帧数会按 17k+5 网格对齐（如 124）。\n"
       ],
       "color": "#432",
       "bgcolor": "#653"
@@ -834,7 +834,7 @@
     },
     {
       "id": 2,
-      "title": "MiniMax H3 Director",
+      "title": "dbzH3Director",
       "bounding": [
         -320,
         40,
@@ -860,13 +860,18 @@
   "config": {},
   "extra": {
     "frontendVersion": "1.23.0",
-    "note": "MiniMax H3 Director · fl2v",
+    "note": "dbzH3Director · fl2v",
     "ds": {
       "scale": 0.85,
       "offset": [
         780,
         40
       ]
+    },
+    "dbzH3Director": {
+      "version": "1.1.0",
+      "source": "AIMixer/ComfyUI_MiniMaxH3_Director",
+      "modified": "Independent node and port identifiers"
     }
   },
   "version": 0.4

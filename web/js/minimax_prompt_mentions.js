@@ -1,7 +1,8 @@
+// Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
 ﻿/** Director prompt @-mentions + official-tag token chips (<Picture N> / <Video K> / <Audio J>).
  *
  * Canonical storage is always the official MiniMax tag string (textarea.value).
- * The visible surface is a contenteditable that renders atomic bd-token chips.
+ * The visible surface is a contenteditable that renders atomic dbzh3bd-token chips.
  */
 
 import { api } from "../../scripts/api.js";
@@ -17,101 +18,101 @@ import {
 import { t } from "./minimax_i18n.js";
 
 const TAG_RE = /<(Picture|Video|Audio)\s+(\d+)\s*>/gi;
-const TOKEN_CLASS = "bd-token";
+const TOKEN_CLASS = "dbzh3bd-token";
 
 const MENTION_STYLES = `
-.bd-mention-menu{position:fixed;z-index:10050;min-width:210px;max-width:300px;max-height:240px;overflow:auto;background:#252525;border:1px solid #444;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.45);padding:4px 0}
-.bd-mention-menu.hidden{display:none!important}
-.bd-mention-title{padding:6px 10px 4px;font-size:10px;color:#888;user-select:none}
-.bd-mention-item{display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;font-size:11px;color:#ddd}
-.bd-mention-item:hover,.bd-mention-item.active{background:#333;color:#fff}
-.bd-mention-item img,.bd-mention-thumb{
+.dbzh3bd-mention-menu{position:fixed;z-index:10050;min-width:210px;max-width:300px;max-height:240px;overflow:auto;background:#252525;border:1px solid #444;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.45);padding:4px 0}
+.dbzh3bd-mention-menu.hidden{display:none!important}
+.dbzh3bd-mention-title{padding:6px 10px 4px;font-size:10px;color:#888;user-select:none}
+.dbzh3bd-mention-item{display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;font-size:11px;color:#ddd}
+.dbzh3bd-mention-item:hover,.dbzh3bd-mention-item.active{background:#333;color:#fff}
+.dbzh3bd-mention-item img,.dbzh3bd-mention-thumb{
   width:36px;height:36px;object-fit:cover;border-radius:4px;flex-shrink:0;background:#111;border:1px solid #333;box-sizing:border-box
 }
-.bd-mention-thumb{
+.dbzh3bd-mention-thumb{
   display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1;color:#9ad
 }
-.bd-mention-thumb.bd-mention-thumb-video{color:#7db7ff;background:#152030;border-color:#2a4a6a}
-.bd-mention-thumb.bd-mention-thumb-audio{color:#e0b06a;background:#2a2010;border-color:#5a4530}
-.bd-mention-item .bd-mention-label{font-weight:600;color:#4fff8f}
-.bd-mention-empty{padding:10px 12px;font-size:11px;color:#888;text-align:center;line-height:1.4}
+.dbzh3bd-mention-thumb.dbzh3bd-mention-thumb-video{color:#7db7ff;background:#152030;border-color:#2a4a6a}
+.dbzh3bd-mention-thumb.dbzh3bd-mention-thumb-audio{color:#e0b06a;background:#2a2010;border-color:#5a4530}
+.dbzh3bd-mention-item .dbzh3bd-mention-label{font-weight:600;color:#4fff8f}
+.dbzh3bd-mention-empty{padding:10px 12px;font-size:11px;color:#888;text-align:center;line-height:1.4}
 
-.bd-token-wrap{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;flex:1 1 auto;width:100%;box-sizing:border-box}
-.bd-token-wrap>.bd-token-source{
+.dbzh3bd-token-wrap{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;flex:1 1 auto;width:100%;box-sizing:border-box}
+.dbzh3bd-token-wrap>.dbzh3bd-token-source{
   position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
   overflow:hidden!important;clip:rect(0,0,0,0)!important;border:0!important;opacity:0!important;pointer-events:none!important;
   resize:none!important;min-height:0!important;flex:none!important
 }
-.bd-token-editor{
+.dbzh3bd-token-editor{
   width:100%;min-height:96px;flex:1 1 auto;box-sizing:border-box;
   background:#181818;border:1px solid #333;border-radius:6px;color:#eee;padding:8px;
   font-size:12px;font-family:inherit;line-height:1.45;outline:none;overflow:auto;white-space:pre-wrap;word-break:break-word;
   resize:vertical
 }
-.bd-token-editor:focus{border-color:#4a7a5a;box-shadow:0 0 0 1px rgba(79,255,143,.18)}
-.bd-token-editor:empty:before{content:attr(data-placeholder);color:#666;pointer-events:none}
-.bd-token-resize-handle{
+.dbzh3bd-token-editor:focus{border-color:#4a7a5a;box-shadow:0 0 0 1px rgba(79,255,143,.18)}
+.dbzh3bd-token-editor:empty:before{content:attr(data-placeholder);color:#666;pointer-events:none}
+.dbzh3bd-token-resize-handle{
   position:absolute;left:50%;bottom:0;z-index:4;width:96px;max-width:40%;height:18px;
   transform:translateX(-50%);display:flex;align-items:flex-end;justify-content:center;
   padding:0;border:0;background:transparent;outline:none;border-radius:8px 8px 0 0;
   cursor:ns-resize;touch-action:none;user-select:none
 }
-.bd-token-resize-handle::after{
+.dbzh3bd-token-resize-handle::after{
   content:"";width:54px;max-width:72%;height:3px;margin-bottom:3px;border-radius:999px;
   background:#52665a;box-shadow:0 -4px 0 rgba(82,102,90,.65)
 }
-.bd-token-resize-handle:hover::after,
-.bd-token-resize-handle:focus-visible::after,
-.bd-token-wrap.bd-token-resizing .bd-token-resize-handle::after{
+.dbzh3bd-token-resize-handle:hover::after,
+.dbzh3bd-token-resize-handle:focus-visible::after,
+.dbzh3bd-token-wrap.dbzh3bd-token-resizing .dbzh3bd-token-resize-handle::after{
   background:#4fff8f;box-shadow:0 -4px 0 rgba(79,255,143,.45)
 }
-body.bd-token-resizing{cursor:ns-resize!important;user-select:none!important}
-.bd-rv2v-layout .bd-token-editor,.bd-v2v-layout .bd-token-editor{
+body.dbzh3bd-token-resizing{cursor:ns-resize!important;user-select:none!important}
+.dbzh3bd-rv2v-layout .dbzh3bd-token-editor,.dbzh3bd-v2v-layout .dbzh3bd-token-editor{
   min-height:220px;background:#101010;border-color:#2e2e2e;border-radius:8px;padding:10px;font-size:12px;line-height:1.45
 }
-.bd-v2v-layout .bd-token-editor{min-height:180px}
-.bd-batch-prompts .bd-token-editor{
+.dbzh3bd-v2v-layout .dbzh3bd-token-editor{min-height:180px}
+.dbzh3bd-batch-prompts .dbzh3bd-token-editor{
   min-height:88px;background:#181818;border:1px solid #333;border-radius:4px;padding:6px;font-size:11px;line-height:1.35
 }
-.bd-batch-plain .bd-batch-prompts .bd-token-editor,.bd-batch-source .bd-batch-prompts .bd-token-editor{
+.dbzh3bd-batch-plain .dbzh3bd-batch-prompts .dbzh3bd-token-editor,.dbzh3bd-batch-source .dbzh3bd-batch-prompts .dbzh3bd-token-editor{
   min-height:120px;background:#101010;border-color:#2e2e2e;border-radius:8px;padding:10px;font-size:12px;line-height:1.45
 }
-.bd-batch-r2v .bd-batch-prompts .bd-token-editor{
+.dbzh3bd-batch-r2v .dbzh3bd-batch-prompts .dbzh3bd-token-editor{
   min-height:360px;height:100%;background:#101010;border-color:#2e2e2e;border-radius:8px;padding:10px;font-size:12px;line-height:1.45
 }
 
-.bd-token{
+.dbzh3bd-token{
   display:inline-flex;align-items:center;gap:4px;max-width:100%;
   margin:0 2px;padding:1px 7px 1px 3px;border-radius:999px;vertical-align:baseline;
   border:1.5px solid #3dcc7a;background:rgba(61,204,122,.12);color:#c8ffd9;
   font-size:11px;font-weight:600;line-height:1.4;user-select:none;cursor:default;white-space:nowrap
 }
-.bd-token[contenteditable="false"]{-webkit-user-modify:read-only}
-.bd-token.bd-token-image{
+.dbzh3bd-token[contenteditable="false"]{-webkit-user-modify:read-only}
+.dbzh3bd-token.dbzh3bd-token-image{
   border-color:#3dcc7a;background:rgba(61,204,122,.14);color:#c8ffd9;
   box-shadow:0 0 0 1px rgba(61,204,122,.22)
 }
-.bd-token.bd-token-video{
+.dbzh3bd-token.dbzh3bd-token-video{
   border-color:#4d9fff;background:rgba(77,159,255,.16);color:#d4e9ff;
   box-shadow:0 0 0 1px rgba(77,159,255,.28)
 }
-.bd-token.bd-token-audio{
+.dbzh3bd-token.dbzh3bd-token-audio{
   border-color:#e8a23a;background:rgba(232,162,58,.16);color:#ffe6bf;
   box-shadow:0 0 0 1px rgba(232,162,58,.28)
 }
-.bd-token.is-missing{opacity:.62;border-style:dashed}
-.bd-token.is-missing .bd-token-label{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.35)}
-.bd-token-thumb{
+.dbzh3bd-token.is-missing{opacity:.62;border-style:dashed}
+.dbzh3bd-token.is-missing .dbzh3bd-token-label{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.35)}
+.dbzh3bd-token-thumb{
   width:16px;height:16px;border-radius:3px;object-fit:cover;flex-shrink:0;background:#111;border:1px solid rgba(0,0,0,.35)
 }
-.bd-token-glyph{
+.dbzh3bd-token-glyph{
   width:16px;height:16px;border-radius:3px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;
   font-size:10px;line-height:1;background:rgba(0,0,0,.35);color:inherit
 }
-.bd-token-image .bd-token-glyph{background:rgba(61,204,122,.28);color:#8dffb8}
-.bd-token-video .bd-token-glyph{background:rgba(77,159,255,.32);color:#9cc8ff}
-.bd-token-audio .bd-token-glyph{background:rgba(232,162,58,.32);color:#ffd48a}
-.bd-token-label{max-width:7em;overflow:hidden;text-overflow:ellipsis}
+.dbzh3bd-token-image .dbzh3bd-token-glyph{background:rgba(61,204,122,.28);color:#8dffb8}
+.dbzh3bd-token-video .dbzh3bd-token-glyph{background:rgba(77,159,255,.32);color:#9cc8ff}
+.dbzh3bd-token-audio .dbzh3bd-token-glyph{background:rgba(232,162,58,.32);color:#ffd48a}
+.dbzh3bd-token-label{max-width:7em;overflow:hidden;text-overflow:ellipsis}
 `;
 
 let stylesInjected = false;
@@ -156,7 +157,7 @@ function makeMentionMenuThumb(item) {
     }
     const thumb = document.createElement("span");
     const kind = item?.kind || "image";
-    thumb.className = `bd-mention-thumb bd-mention-thumb-${kind}`;
+    thumb.className = `dbzh3bd-mention-thumb dbzh3bd-mention-thumb-${kind}`;
     thumb.setAttribute("aria-hidden", "true");
     // Simple geometric icons — match image thumb size, no external assets.
     if (kind === "video") thumb.textContent = "▶";
@@ -287,7 +288,7 @@ function appendTextWithBreaks(parent, text) {
 function makeTokenChip(kind, ordinal1, mediaItem, { onActivate } = {}) {
     const tag = tagFor(kind, ordinal1);
     const chip = document.createElement("span");
-    chip.className = `${TOKEN_CLASS} bd-token-${kind}`;
+    chip.className = `${TOKEN_CLASS} dbzh3bd-token-${kind}`;
     chip.contentEditable = "false";
     chip.dataset.tag = tag;
     chip.dataset.kind = kind;
@@ -299,26 +300,26 @@ function makeTokenChip(kind, ordinal1, mediaItem, { onActivate } = {}) {
 
     if (kind === "image" && mediaItem?.thumb) {
         const img = document.createElement("img");
-        img.className = "bd-token-thumb";
+        img.className = "dbzh3bd-token-thumb";
         img.src = mediaItem.thumb;
         img.alt = "";
         chip.appendChild(img);
     } else {
         const glyph = document.createElement("span");
-        glyph.className = "bd-token-glyph";
+        glyph.className = "dbzh3bd-token-glyph";
         glyph.textContent = kind === "video" ? "▶" : kind === "audio" ? "♪" : "▣";
         chip.appendChild(glyph);
     }
 
     const label = document.createElement("span");
-    label.className = "bd-token-label";
+    label.className = "dbzh3bd-token-label";
     label.textContent = mediaItem?.label || labelFor(kind, ordinal1);
     chip.appendChild(label);
 
     chip.addEventListener("pointerdown", (event) => {
         // Place caret before/after chip; keep chip atomic.
         event.preventDefault();
-        const editor = chip.closest(".bd-token-editor");
+        const editor = chip.closest(".dbzh3bd-token-editor");
         if (!editor) return;
         const range = document.createRange();
         const rect = chip.getBoundingClientRect();
@@ -399,17 +400,17 @@ function refreshTokenStates(editor, getMedia) {
         const item = findMentionItem(items, kind, ordinal1);
         chip.classList.toggle("is-missing", !item);
         chip.title = chip.dataset.tag || "";
-        const label = chip.querySelector(".bd-token-label");
+        const label = chip.querySelector(".dbzh3bd-token-label");
         if (label) label.textContent = item?.label || labelFor(kind, ordinal1);
-        const thumb = chip.querySelector(".bd-token-thumb");
+        const thumb = chip.querySelector(".dbzh3bd-token-thumb");
         if (kind === "image") {
             if (item?.thumb) {
                 if (thumb) {
                     if (thumb.src !== item.thumb) thumb.src = item.thumb;
                 } else {
-                    const glyph = chip.querySelector(".bd-token-glyph");
+                    const glyph = chip.querySelector(".dbzh3bd-token-glyph");
                     const img = document.createElement("img");
-                    img.className = "bd-token-thumb";
+                    img.className = "dbzh3bd-token-thumb";
                     img.src = item.thumb;
                     img.alt = "";
                     if (glyph) glyph.replaceWith(img);
@@ -662,11 +663,11 @@ function positionMenu(menu, editor) {
  * unscaled CSS height, so dragging remains accurate at every canvas zoom level.
  */
 function installTokenResizeHandle(wrap, editor) {
-    if (!wrap || !editor || wrap.querySelector(":scope > .bd-token-resize-handle")) return;
+    if (!wrap || !editor || wrap.querySelector(":scope > .dbzh3bd-token-resize-handle")) return;
 
     const handle = document.createElement("button");
     handle.type = "button";
-    handle.className = "bd-token-resize-handle";
+    handle.className = "dbzh3bd-token-resize-handle";
     handle.dataset.role = "prompt-resize-handle";
     handle.setAttribute("aria-label", t("tooltip.promptEditorResize"));
     handle.dataset.i18nTitle = "tooltip.promptEditorResize";
@@ -708,8 +709,8 @@ function installTokenResizeHandle(wrap, editor) {
         const startY = event.clientY;
         const pointerId = event.pointerId;
 
-        wrap.classList.add("bd-token-resizing");
-        document.body.classList.add("bd-token-resizing");
+        wrap.classList.add("dbzh3bd-token-resizing");
+        document.body.classList.add("dbzh3bd-token-resizing");
         try {
             handle.setPointerCapture(pointerId);
         } catch {
@@ -733,8 +734,8 @@ function installTokenResizeHandle(wrap, editor) {
             window.removeEventListener("pointermove", onMove);
             window.removeEventListener("pointerup", stop);
             window.removeEventListener("pointercancel", stop);
-            wrap.classList.remove("bd-token-resizing");
-            document.body.classList.remove("bd-token-resizing");
+            wrap.classList.remove("dbzh3bd-token-resizing");
+            document.body.classList.remove("dbzh3bd-token-resizing");
             try {
                 handle.releasePointerCapture(pointerId);
             } catch {
@@ -754,29 +755,29 @@ function ensureTokenShell(textarea) {
     }
     injectStyles();
     const wrap = document.createElement("div");
-    wrap.className = "bd-token-wrap";
+    wrap.className = "dbzh3bd-token-wrap";
     const parent = textarea.parentNode;
     parent.insertBefore(wrap, textarea);
     wrap.appendChild(textarea);
-    textarea.classList.add("bd-token-source");
+    textarea.classList.add("dbzh3bd-token-source");
     textarea.dataset.tokenShell = "1";
     textarea.setAttribute("tabindex", "-1");
     textarea.setAttribute("aria-hidden", "true");
 
     const editor = document.createElement("div");
-    editor.className = "bd-token-editor";
+    editor.className = "dbzh3bd-token-editor";
     editor.contentEditable = "true";
     editor.dataset.placeholder = textarea.getAttribute("placeholder") || "";
     editor.setAttribute("role", "textbox");
     editor.setAttribute("aria-multiline", "true");
-    // Mirror key classes used for layout (bd-prompt etc.)
+    // Mirror key classes used for layout (dbzh3bd-prompt etc.)
     for (const cls of textarea.classList) {
-        if (cls === "bd-token-source") continue;
+        if (cls === "dbzh3bd-token-source") continue;
         editor.classList.add(cls);
     }
     wrap.appendChild(editor);
     // R2V uses the growable card/list layout; other modes keep their existing flex sizing.
-    if (textarea.closest(".bd-batch-r2v")) {
+    if (textarea.closest(".dbzh3bd-batch-r2v")) {
         installTokenResizeHandle(wrap, editor);
     }
     textarea.__bdTokenEditor = editor;
@@ -835,7 +836,7 @@ function installGlobalClipboardHook() {
         const node = sel.anchorNode;
         const el = node && (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement);
         const editor =
-            el && typeof el.closest === "function" ? el.closest(".bd-token-editor") : null;
+            el && typeof el.closest === "function" ? el.closest(".dbzh3bd-token-editor") : null;
         return editor && editor.__bdClipboard ? editor : null;
     };
 
@@ -899,16 +900,16 @@ export function wirePromptImageMentions(editorHost, textarea, getMedia) {
             } catch {
                 /* optional hook */
             }
-            const scope = rich.closest(".bd-batch-card")
+            const scope = rich.closest(".dbzh3bd-batch-card")
                 || editorHost?.root
                 || document;
             const sel = scope.querySelector?.(
                 `[data-ref-kind="${kind}"][data-ref-index="${ordinal - 1}"]`
             );
             if (sel?.scrollIntoView) {
-                sel.classList.add("bd-ref-flash");
+                sel.classList.add("dbzh3bd-ref-flash");
                 sel.scrollIntoView({ block: "nearest", behavior: "smooth" });
-                setTimeout(() => sel.classList.remove("bd-ref-flash"), 900);
+                setTimeout(() => sel.classList.remove("dbzh3bd-ref-flash"), 900);
             }
         },
     };
@@ -944,7 +945,7 @@ export function wirePromptImageMentions(editorHost, textarea, getMedia) {
     const ensureMenu = () => {
         if (menu) return menu;
         menu = document.createElement("div");
-        menu.className = "bd-mention-menu hidden";
+        menu.className = "dbzh3bd-mention-menu hidden";
         menu.setAttribute("role", "listbox");
         // Keep editor focus while interacting with the menu / scrollbar.
         menu.addEventListener("mousedown", (e) => {
@@ -977,23 +978,23 @@ export function wirePromptImageMentions(editorHost, textarea, getMedia) {
         });
         m.innerHTML = "";
         const title = document.createElement("div");
-        title.className = "bd-mention-title";
+        title.className = "dbzh3bd-mention-title";
         title.textContent = t("mention.title");
         m.appendChild(title);
 
         if (!filtered.length) {
             const empty = document.createElement("div");
-            empty.className = "bd-mention-empty";
+            empty.className = "dbzh3bd-mention-empty";
             empty.textContent = all.length ? t("mention.emptyFilter") : t("mention.emptyNoUpload");
             m.appendChild(empty);
         } else {
             filtered.forEach((item, i) => {
                 const row = document.createElement("div");
-                row.className = `bd-mention-item${i === activeIndex ? " active" : ""}`;
+                row.className = `dbzh3bd-mention-item${i === activeIndex ? " active" : ""}`;
                 row.dataset.index = String(i);
                 row.appendChild(makeMentionMenuThumb(item));
                 const label = document.createElement("span");
-                label.innerHTML = `<span class="bd-mention-label">${item.label}</span>`;
+                label.innerHTML = `<span class="dbzh3bd-mention-label">${item.label}</span>`;
                 row.appendChild(label);
                 row.onmousedown = (e) => {
                     e.preventDefault();
@@ -1009,7 +1010,7 @@ export function wirePromptImageMentions(editorHost, textarea, getMedia) {
 
     const scrollActiveIntoView = () => {
         if (!menu || menu.classList.contains("hidden")) return;
-        const row = menu.querySelector(`.bd-mention-item[data-index="${activeIndex}"]`);
+        const row = menu.querySelector(`.dbzh3bd-mention-item[data-index="${activeIndex}"]`);
         if (!row) return;
         // Adjust only the menu scroller — scrollIntoView would move page ancestors
         // and trip the capture scroll listener that closes the menu.
@@ -1027,8 +1028,8 @@ export function wirePromptImageMentions(editorHost, textarea, getMedia) {
         if (!filtered.length || !menu || menu.classList.contains("hidden")) return;
         const prev = activeIndex;
         activeIndex = (activeIndex + delta + filtered.length) % filtered.length;
-        menu.querySelector(`.bd-mention-item[data-index="${prev}"]`)?.classList.remove("active");
-        const next = menu.querySelector(`.bd-mention-item[data-index="${activeIndex}"]`);
+        menu.querySelector(`.dbzh3bd-mention-item[data-index="${prev}"]`)?.classList.remove("active");
+        const next = menu.querySelector(`.dbzh3bd-mention-item[data-index="${activeIndex}"]`);
         next?.classList.add("active");
         scrollActiveIntoView();
     };
@@ -1245,7 +1246,7 @@ export function wirePromptImageMentions(editorHost, textarea, getMedia) {
  * under ``root``. Call before wiping a list with innerHTML, and on editor destroy.
  */
 export function teardownPromptImageMentions(root = document) {
-    const areas = root?.querySelectorAll?.("textarea.bd-token-source") || [];
+    const areas = root?.querySelectorAll?.("textarea.dbzh3bd-token-source") || [];
     for (const ta of areas) {
         ta.__bdTokenApi?.teardown?.();
     }
@@ -1253,7 +1254,7 @@ export function teardownPromptImageMentions(root = document) {
 
 /** Refresh chip missing/thumb state after refs change (optional call sites). */
 export function refreshPromptTokenEditors(root = document) {
-    const areas = root.querySelectorAll?.("textarea.bd-token-source") || [];
+    const areas = root.querySelectorAll?.("textarea.dbzh3bd-token-source") || [];
     for (const ta of areas) {
         ta.__bdTokenApi?.refreshMedia?.();
     }

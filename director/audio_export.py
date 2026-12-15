@@ -1,4 +1,5 @@
-"""Build ComfyUI AUDIO outputs for MiniMax H3 Director runs.
+# Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
+"""Build ComfyUI AUDIO outputs for dbzH3Director runs.
 
 Prefers model-generated audio from AV latent decode; falls back to source-video extract.
 """
@@ -17,7 +18,7 @@ from ..lib.audio_io import (
     load_reference_audio,
 )
 
-log = logging.getLogger("ComfyUI-MiniMaxH3-Director.audio_export")
+log = logging.getLogger("dbzH3Director.audio_export")
 
 SILENT_SAMPLE_RATE = 44100
 

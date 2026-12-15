@@ -1,6 +1,7 @@
-"""External multi-group packs for MiniMax H3 Director (graph-wired inputs).
+# Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
+"""External multi-group packs for dbzH3Director (graph-wired inputs).
 
-Two packer nodes produce ``MMX_DIR_GROUPS`` lists that override the UI timeline
+Two packer nodes produce ``DBZ_H3_DIR_GROUPS`` lists that override the UI timeline
 media/prompts at execute time (external-priority).
 """
 
@@ -27,12 +28,12 @@ from .fl2v_timeline import (
 )
 from .frame_align import minimax_align_frame_count
 
-log = logging.getLogger("ComfyUI-MiniMaxH3-Director.director.external_groups")
+log = logging.getLogger("dbzH3Director.director.external_groups")
 
-MMX_DIR_GROUP = "MMX_DIR_GROUP"
+DBZ_H3_DIR_GROUP = "DBZ_H3_DIR_GROUP"
 # Same Comfy type string so a single group dict or a combined list can both
 # connect to Director.i2v_groups / r2v_groups (normalized at execute time).
-MMX_DIR_GROUPS = MMX_DIR_GROUP
+DBZ_H3_DIR_GROUPS = DBZ_H3_DIR_GROUP
 I2V_FAMILY = frozenset({"t2v", "i2v", "fl2v"})
 R2V_FAMILY = frozenset({"r2v"})
 
@@ -419,7 +420,7 @@ def pack_r2v_group(
 def append_group(groups: list | None, group: dict[str, Any]) -> list[dict[str, Any]]:
     out = list(groups or [])
     if not isinstance(group, dict) or group.get("kind") is None:
-        raise ValueError("Invalid MMX_DIR_GROUP payload.")
+        raise ValueError("Invalid DBZ_H3_DIR_GROUP payload.")
     out.append(group)
     return out
 
@@ -438,9 +439,9 @@ def normalize_groups_list(raw) -> list[dict[str, Any]]:
             if isinstance(item, dict) and item.get("kind") is not None:
                 out.append(item)
             else:
-                raise ValueError(f"Invalid item in MMX_DIR_GROUPS: {type(item)!r}")
+                raise ValueError(f"Invalid item in DBZ_H3_DIR_GROUPS: {type(item)!r}")
         return out
-    raise ValueError(f"Expected MMX_DIR_GROUPS list, got {type(raw)!r}")
+    raise ValueError(f"Expected DBZ_H3_DIR_GROUPS list, got {type(raw)!r}")
 
 
 def _parse_timeline_meta(timeline_data: str | None) -> dict:
@@ -503,12 +504,12 @@ def validate_external_group_inputs(
     i2v = normalize_groups_list(i2v_groups)
     r2v = normalize_groups_list(r2v_groups)
     if i2v_linked and not i2v:
-        raise ValueError("MiniMax H3 Director: i2v_groups is connected but contains no groups.")
+        raise ValueError("dbzH3Director: i2v_groups is connected but contains no groups.")
     if r2v_linked and not r2v:
-        raise ValueError("MiniMax H3 Director: r2v_groups is connected but contains no groups.")
+        raise ValueError("dbzH3Director: r2v_groups is connected but contains no groups.")
     if i2v and r2v:
         raise ValueError(
-            "MiniMax H3 Director: connect either Image to Video groups (i2v_groups) "
+            "dbzH3Director: connect either Image to Video groups (i2v_groups) "
             "or Reference to Video groups (r2v_groups), not both."
         )
     task_key = resolve_task_key(task_type)
@@ -517,14 +518,14 @@ def validate_external_group_inputs(
 
     if task_key == "mixed":
         raise ValueError(
-            "MiniMax H3 Director: mixed mode does not use i2v_groups / r2v_groups. "
+            "dbzH3Director: mixed mode does not use i2v_groups / r2v_groups. "
             "Switch task_type back to t2v / i2v / fl2v / r2v, or disconnect the Group input."
         )
 
     if i2v:
         if task_key not in I2V_FAMILY:
             raise ValueError(
-                f"MiniMax H3 Director: i2v_groups is connected but task_type is '{task_key}'. "
+                f"dbzH3Director: i2v_groups is connected but task_type is '{task_key}'. "
                 "Set task to t2v / i2v / fl2v."
             )
         for idx, g in enumerate(i2v):
@@ -556,7 +557,7 @@ def validate_external_group_inputs(
     # r2v
     if task_key != "r2v":
         raise ValueError(
-            f"MiniMax H3 Director: r2v_groups is connected but task_type is '{task_key}'. "
+            f"dbzH3Director: r2v_groups is connected but task_type is '{task_key}'. "
             "Set task to r2v."
         )
     for g in r2v:

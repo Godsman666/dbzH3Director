@@ -1,10 +1,11 @@
+# Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
 """Graph pack for Director.face_refine. Unconnected → None, zero execute impact."""
 
 from __future__ import annotations
 
 from typing import Any
 
-MMX_DIR_FACE_REFINE = "MMX_DIR_FACE_REFINE"
+DBZ_H3_DIR_FACE_REFINE = "DBZ_H3_DIR_FACE_REFINE"
 
 SELECT_MODES = ("largest_face", "centre_most")
 CANVAS_MODES = ("manual", "auto_capped_768")

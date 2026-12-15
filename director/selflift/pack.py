@@ -1,4 +1,5 @@
-"""Graph pack for MiniMax H3 Director.selflift (first-pass progressive sample)."""
+# Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
+"""Graph pack for dbzH3Director.selflift (first-pass progressive sample)."""
 
 from __future__ import annotations
 
@@ -12,7 +13,7 @@ from ..refine_pack import (
     resolve_latent_upscale_ref,
 )
 
-MMX_DIR_SELFLIFT = "MMX_DIR_SELFLIFT"
+DBZ_H3_DIR_SELFLIFT = "DBZ_H3_DIR_SELFLIFT"
 
 SPLIT_MODES = ("highres_steps", "transition_step")
 UPSAMPLE_MODES = ("bilinear", "nearest")

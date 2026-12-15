@@ -1,4 +1,5 @@
-"""Graph packer: face-refine config for MiniMax H3 Director.face_refine."""
+# Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
+"""Graph packer: face-refine config for dbzH3Director.face_refine."""
 
 from __future__ import annotations
 
@@ -9,7 +10,7 @@ from ..director.face_refine.pack import (
     DEFAULT_DETECTOR,
     DEFAULT_SAMPLER,
     DEFAULT_SCHEDULER,
-    MMX_DIR_FACE_REFINE,
+    DBZ_H3_DIR_FACE_REFINE,
     PASTE_REGIONS,
     SEED_MODES,
     SELECT_MODES,
@@ -17,7 +18,7 @@ from ..director.face_refine.pack import (
     pack_face_refine,
 )
 
-_CATEGORY = "MiniMaxH3"
+_CATEGORY = "大冰子导演台"
 
 
 class MiniMaxH3DirectorFaceRefine:
@@ -33,7 +34,7 @@ class MiniMaxH3DirectorFaceRefine:
         detectors = detector_choices()
         return {
             "required": {
-                "bd_grp_face_detect": ("BDGROUP", {"default": "脸部检测设置"}),
+                "bd_grp_face_detect": ("DBZ_H3_GROUP_HEADER", {"default": "脸部检测设置"}),
                 "detector": (
                     detectors,
                     {
@@ -100,7 +101,7 @@ class MiniMaxH3DirectorFaceRefine:
                         "tooltip": "锁定对象：最大脸，或最靠近画面中心的脸。锁定后按邻近框跟踪。",
                     },
                 ),
-                "bd_grp_face_sample": ("BDGROUP", {"default": "采样设置"}),
+                "bd_grp_face_sample": ("DBZ_H3_GROUP_HEADER", {"default": "采样设置"}),
                 "denoise": (
                     "FLOAT",
                     {
@@ -146,7 +147,7 @@ class MiniMaxH3DirectorFaceRefine:
                         "tooltip": "inherit = 用导演台 seed；offset = seed+1+段号。",
                     },
                 ),
-                "bd_grp_face_paste": ("BDGROUP", {"default": "贴回设置"}),
+                "bd_grp_face_paste": ("DBZ_H3_GROUP_HEADER", {"default": "贴回设置"}),
                 "paste_region": (
                     list(PASTE_REGIONS),
                     {
@@ -186,7 +187,7 @@ class MiniMaxH3DirectorFaceRefine:
             },
         }
 
-    RETURN_TYPES = (MMX_DIR_FACE_REFINE,)
+    RETURN_TYPES = (DBZ_H3_DIR_FACE_REFINE,)
     RETURN_NAMES = ("face_refine",)
     FUNCTION = "pack"
     CATEGORY = _CATEGORY

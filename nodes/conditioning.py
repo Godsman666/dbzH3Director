@@ -1,3 +1,4 @@
+# Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
 """MiniMax H3 conditioning — delegates to ComfyUI official MiniMaxH3 nodes."""
 
 from __future__ import annotations
@@ -46,7 +47,7 @@ def _load_minimax_nodes():
         )
     except ImportError as exc:
         raise RuntimeError(
-            "MiniMaxH3Director requires ComfyUI official MiniMax H3 nodes "
+            "dbzH3Director requires ComfyUI official MiniMax H3 nodes "
             "(comfy_extras.nodes_minimax_h3). Upgrade to ComfyUI with PR #15224 merged."
         ) from exc
     return MiniMaxH3ImageToVideo, MiniMaxH3ReferenceToVideo
@@ -198,7 +199,7 @@ class MiniMaxH3DirectorConditioning:
     RETURN_TYPES = ("CONDITIONING", "LATENT")
     RETURN_NAMES = ("positive", "latent")
     FUNCTION = "apply"
-    CATEGORY = "MiniMaxH3"
+    CATEGORY = "大冰子导演台"
 
     def apply(self, clip, vae, prompt, width, height, length, audio_vae=None, **kwargs):
         positive, _, latent, _ = run_minimax_conditioning(
@@ -228,7 +229,7 @@ class MiniMaxH3DirectorPlannerConditioning:
     RETURN_TYPES = ("CONDITIONING", "LATENT", "STRING")
     RETURN_NAMES = ("positive", "latent", "task_mode")
     FUNCTION = "apply"
-    CATEGORY = "MiniMaxH3"
+    CATEGORY = "大冰子导演台"
 
     def apply(self, clip, vae, prompt, width, height, length, audio_vae=None, **kwargs):
         positive, _, latent, hint = run_minimax_conditioning(

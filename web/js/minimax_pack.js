@@ -1,3 +1,4 @@
+// Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
 /** Director pack (script + assets) import/export UI. */
 
 import { api } from "../../scripts/api.js";
@@ -57,7 +58,7 @@ function downloadBlob(blob, filename) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = filename || "MiniMaxH3Director.mmxpack.zip";
+    a.download = filename || "dbzH3Director.mmxpack.zip";
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -73,15 +74,15 @@ function formatMissing(missing) {
 }
 
 function ensurePackProgressStyles() {
-    if (document.getElementById("bd-pack-progress-style")) return;
+    if (document.getElementById("dbzh3bd-pack-progress-style")) return;
     const style = document.createElement("style");
-    style.id = "bd-pack-progress-style";
+    style.id = "dbzh3bd-pack-progress-style";
     style.textContent = `
-.bd-pack-progress{pointer-events:auto}
-.bd-pack-bar{height:6px;background:#2a2a2a;border-radius:99px;overflow:hidden}
-.bd-pack-bar-fill{height:100%;width:0;background:#3cb054;border-radius:99px}
-.bd-pack-bar.is-indet .bd-pack-bar-fill{width:35%;animation:bd-pack-indet 1.1s ease-in-out infinite}
-@keyframes bd-pack-indet{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}
+.dbzh3bd-pack-progress{pointer-events:auto}
+.dbzh3bd-pack-bar{height:6px;background:#2a2a2a;border-radius:99px;overflow:hidden}
+.dbzh3bd-pack-bar-fill{height:100%;width:0;background:#3cb054;border-radius:99px}
+.dbzh3bd-pack-bar.is-indet .dbzh3bd-pack-bar-fill{width:35%;animation:dbzh3bd-pack-indet 1.1s ease-in-out infinite}
+@keyframes dbzh3bd-pack-indet{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}
 `;
     document.head.appendChild(style);
 }
@@ -90,14 +91,14 @@ function openPackProgress(editor, titleKey = "pack.importProgressTitle") {
     ensurePackProgressStyles();
     const host = editor?.root || document.body;
     const overlay = document.createElement("div");
-    overlay.className = "bd-modal-overlay bd-pack-progress";
+    overlay.className = "dbzh3bd-modal-overlay dbzh3bd-pack-progress";
     overlay.innerHTML = `
-        <div class="bd-modal">
-            <div class="bd-modal-title"></div>
-            <div class="bd-modal-body" data-pack-label></div>
-            <div class="bd-pack-bar" data-pack-bar><div class="bd-pack-bar-fill" data-pack-fill></div></div>
+        <div class="dbzh3bd-modal">
+            <div class="dbzh3bd-modal-title"></div>
+            <div class="dbzh3bd-modal-body" data-pack-label></div>
+            <div class="dbzh3bd-pack-bar" data-pack-bar><div class="dbzh3bd-pack-bar-fill" data-pack-fill></div></div>
         </div>`;
-    overlay.querySelector(".bd-modal-title").textContent = t(titleKey);
+    overlay.querySelector(".dbzh3bd-modal-title").textContent = t(titleKey);
     overlay.addEventListener("pointerdown", (e) => e.stopPropagation());
     overlay.addEventListener("click", (e) => e.stopPropagation());
     host.appendChild(overlay);
@@ -166,8 +167,8 @@ function postPackUpload(file, onUploadDone) {
         body.append("pack", file, file.name || "pack.mmxpack.zip");
         const xhr = new XMLHttpRequest();
         const url = typeof api.apiURL === "function"
-            ? api.apiURL("/minimax/director/import_pack")
-            : "/minimax/director/import_pack";
+            ? api.apiURL("/dbz/h3/director/import_pack")
+            : "/dbz/h3/director/import_pack";
         xhr.open("POST", url);
         xhr.upload.onprogress = (e) => {
             if (e.lengthComputable && e.total > 0) onUploadDone?.("upload", e.loaded / e.total);
@@ -219,7 +220,7 @@ async function uploadZipChunked(file, onProgress) {
         body.append("total_chunks", String(totalChunks));
         body.append("filename", zipName);
         body.append("chunk", file.slice(start, end), `${zipName}.part`);
-        const resp = await api.fetchApi("/minimax/director/upload_chunk", { method: "POST", body });
+        const resp = await api.fetchApi("/dbz/h3/director/upload_chunk", { method: "POST", body });
         if (!resp.ok) {
             const text = await resp.text();
             throw new Error(text || t("upload.chunkFailed", { status: resp.status }));
@@ -237,12 +238,12 @@ export async function exportDirectorPack(editor) {
     const widgets = collectPackWidgets(editor);
     const progress = openPackProgress(editor, "pack.exportProgressTitle");
     let missing = [];
-    let downloadName = "MiniMaxH3Director.mmxpack.zip";
+    let downloadName = "dbzH3Director.mmxpack.zip";
     let blob = null;
     let nativeDownload = false;
     try {
         await progress.phase("pack.exportScanning");
-        const preview = await postJson("/minimax/director/export_pack", {
+        const preview = await postJson("/dbz/h3/director/export_pack", {
             timeline,
             widgets,
             dryRun: true,
@@ -255,7 +256,7 @@ export async function exportDirectorPack(editor) {
             progress.show();
         }
         await progress.phase("pack.exportPacking");
-        const resp = await api.fetchApi("/minimax/director/export_pack", {
+        const resp = await api.fetchApi("/dbz/h3/director/export_pack", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ timeline, widgets }),
@@ -279,8 +280,8 @@ export async function exportDirectorPack(editor) {
                 // disk. Buffering gigabytes through JS memory killed the tab.
                 await progress.phase("pack.exportSaving");
                 const base = (api && typeof api.apiURL === "function")
-                    ? api.apiURL("/minimax/director/download_pack")
-                    : "/minimax/director/download_pack";
+                    ? api.apiURL("/dbz/h3/director/download_pack")
+                    : "/dbz/h3/director/download_pack";
                 const url = `${base}?filename=${encodeURIComponent(result.filename)}&download=${encodeURIComponent(downloadName)}`;
                 const link = document.createElement("a");
                 link.href = url;
@@ -334,7 +335,7 @@ export async function importDirectorPack(editor) {
         } else {
             const uploaded = await uploadZipChunked(file, (ratio) => progress.upload(ratio));
             await progress.phase("pack.importProcessing");
-            data = await postJson("/minimax/director/import_pack", {
+            data = await postJson("/dbz/h3/director/import_pack", {
                 filename: uploaded.name || uploaded.filename,
                 subfolder: uploaded.subfolder || "",
                 type: uploaded.type || "input",
@@ -362,7 +363,7 @@ export function bindPackActions(editor) {
             try {
                 await fn();
             } catch (err) {
-                console.error("[MiniMax H3 Director] pack:", err);
+                console.error("[dbzH3Director] pack:", err);
                 await packAlert(editor, String(err?.message || err), t("pack.failedTitle"));
             }
         };

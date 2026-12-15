@@ -1,5 +1,5 @@
 {
-  "id": "minimax-h3-director-v2v",
+  "id": "dbz-h3-director-v2v",
   "revision": 0,
   "last_node_id": 11,
   "last_link_id": 11,
@@ -221,7 +221,7 @@
     },
     {
       "id": 5,
-      "type": "MiniMaxH3Director",
+      "type": "dbzH3Director",
       "pos": [
         -280,
         80
@@ -272,7 +272,7 @@
         },
         {
           "name": "bd_grp_sample",
-          "type": "BDGROUP",
+          "type": "DBZ_H3_GROUP_HEADER",
           "widget": {
             "name": "bd_grp_sample"
           },
@@ -344,7 +344,7 @@
         },
         {
           "name": "bd_grp_advanced",
-          "type": "BDGROUP",
+          "type": "DBZ_H3_GROUP_HEADER",
           "widget": {
             "name": "bd_grp_advanced"
           },
@@ -392,7 +392,7 @@
         },
         {
           "name": "bd_grp_perf",
-          "type": "BDGROUP",
+          "type": "DBZ_H3_GROUP_HEADER",
           "widget": {
             "name": "bd_grp_perf"
           },
@@ -462,7 +462,7 @@
         }
       ],
       "properties": {
-        "Node name for S&R": "MiniMaxH3Director"
+        "Node name for S&R": "dbzH3Director"
       },
       "widgets_values": [
         "v2v — 视频转视频(Video to Video)",
@@ -597,7 +597,7 @@
         "Node name for S&R": "SaveVideo"
       },
       "widgets_values": [
-        "video/MiniMaxH3_Director_v2v",
+        "video/dbzH3Director_v2v",
         "auto",
         "auto"
       ]
@@ -720,10 +720,10 @@
       "mode": 0,
       "inputs": [],
       "outputs": [],
-      "title": "MiniMax H3 Director · v2v",
+      "title": "dbzH3Director · v2v",
       "properties": {},
       "widgets_values": [
-        "## MiniMax H3 Director — 视频编辑 (v2v)\n\n1. UNET 请使用 **ref2va** 权重\n   `minimax_h3_ref2va_pruned_int8_convrot.safetensors`\n2. 导演台点「上传视频」，按时间轴分段并填写提示词\n3. 每段源画面自动作为 `<Video 1>`（可手写标签；缺省会自动补）\n4. 连接 audio_vae 后 Queue Prompt\n"
+        "## dbzH3Director — 视频编辑 (v2v)\n\n1. UNET 请使用 **ref2va** 权重\n   `minimax_h3_ref2va_pruned_int8_convrot.safetensors`\n2. 导演台点「上传视频」，按时间轴分段并填写提示词\n3. 每段源画面自动作为 `<Video 1>`（可手写标签；缺省会自动补）\n4. 连接 audio_vae 后 Queue Prompt\n"
       ],
       "color": "#432",
       "bgcolor": "#653"
@@ -834,7 +834,7 @@
     },
     {
       "id": 2,
-      "title": "MiniMax H3 Director",
+      "title": "dbzH3Director",
       "bounding": [
         -320,
         40,
@@ -860,13 +860,18 @@
   "config": {},
   "extra": {
     "frontendVersion": "1.23.0",
-    "note": "MiniMax H3 Director · v2v",
+    "note": "dbzH3Director · v2v",
     "ds": {
       "scale": 0.85,
       "offset": [
         780,
         40
       ]
+    },
+    "dbzH3Director": {
+      "version": "1.1.0",
+      "source": "AIMixer/ComfyUI_MiniMaxH3_Director",
+      "modified": "Independent node and port identifiers"
     }
   },
   "version": 0.4

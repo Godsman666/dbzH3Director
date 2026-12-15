@@ -1,3 +1,4 @@
+# Modified by dbzH3Director: independent ComfyUI integration (v1.1.0).
 """MiniMax H3 Semantic Bridge (first-party, Apache-2.0).
 
 Original student math from speach1sdef178/MiniMax-H3-Semantic-Bridge:
@@ -27,9 +28,9 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-log = logging.getLogger("ComfyUI-MiniMaxH3-Director.director.semantic_bridge")
+log = logging.getLogger("dbzH3Director.director.semantic_bridge")
 
-MMX_DIR_SEMANTIC_BRIDGE = "MMX_DIR_SEMANTIC_BRIDGE"
+DBZ_H3_DIR_SEMANTIC_BRIDGE = "DBZ_H3_DIR_SEMANTIC_BRIDGE"
 
 SEMANTIC_BRIDGE_FOLDER = "semantic_bridge"
 MISSING_ADAPTER_LABEL = "(将 Semantic Bridge 权重放入 models/semantic_bridge)"
@@ -37,7 +38,7 @@ MISSING_ADAPTER_LABEL = "(将 Semantic Bridge 权重放入 models/semantic_bridg
 HIDDEN_DIM = 5120
 STUDENT_DIM = 512
 DEFAULT_ALPHA = 0.15
-META_APPLIED_KEY = "mmx_semantic_bridge"
+META_APPLIED_KEY = "dbz_h3_semantic_bridge"
 
 REF2VA_TASKS = frozenset({"r2v", "v2v", "rv2v"})
 
@@ -266,18 +267,18 @@ def apply_semantic_bridge(positive, plan, *, task_key: str = ""):
     path = resolve_semantic_bridge_path(adapter)
     if not path:
         note = f"Semantic Bridge skipped: adapter not found ({adapter or 'empty'})"
-        log.warning("MiniMax H3 Director: %s", note)
+        log.warning("dbzH3Director: %s", note)
         return positive, note
 
     if not isinstance(positive, list) or not positive:
         note = "Semantic Bridge skipped: empty conditioning"
-        log.warning("MiniMax H3 Director: %s", note)
+        log.warning("dbzH3Director: %s", note)
         return positive, note
 
     item0 = positive[0]
     if not isinstance(item0, (list, tuple)) or not item0:
         note = "Semantic Bridge skipped: unexpected conditioning layout"
-        log.warning("MiniMax H3 Director: %s", note)
+        log.warning("dbzH3Director: %s", note)
         return positive, note
 
     hidden, meta = item0[0], (item0[1] if len(item0) > 1 else None)
@@ -285,7 +286,7 @@ def apply_semantic_bridge(positive, plan, *, task_key: str = ""):
         return positive, None
     if not isinstance(hidden, torch.Tensor):
         note = "Semantic Bridge skipped: cond[0][0] is not a tensor"
-        log.warning("MiniMax H3 Director: %s", note)
+        log.warning("dbzH3Director: %s", note)
         return positive, note
 
     try:
@@ -298,7 +299,7 @@ def apply_semantic_bridge(positive, plan, *, task_key: str = ""):
         )
     except Exception as exc:
         note = f"Semantic Bridge skipped: {exc}"
-        log.warning("MiniMax H3 Director: %s", note)
+        log.warning("dbzH3Director: %s", note)
         return positive, note
 
     new_meta = dict(meta) if isinstance(meta, dict) else {}

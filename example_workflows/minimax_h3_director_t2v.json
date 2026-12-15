@@ -1,5 +1,5 @@
 {
-  "id": "minimax-h3-director-t2v",
+  "id": "dbz-h3-director-t2v",
   "revision": 0,
   "last_node_id": 11,
   "last_link_id": 11,
@@ -221,7 +221,7 @@
     },
     {
       "id": 5,
-      "type": "MiniMaxH3Director",
+      "type": "dbzH3Director",
       "pos": [
         -280,
         80
@@ -272,7 +272,7 @@
         },
         {
           "name": "bd_grp_sample",
-          "type": "BDGROUP",
+          "type": "DBZ_H3_GROUP_HEADER",
           "widget": {
             "name": "bd_grp_sample"
           },
@@ -344,7 +344,7 @@
         },
         {
           "name": "bd_grp_advanced",
-          "type": "BDGROUP",
+          "type": "DBZ_H3_GROUP_HEADER",
           "widget": {
             "name": "bd_grp_advanced"
           },
@@ -392,7 +392,7 @@
         },
         {
           "name": "bd_grp_perf",
-          "type": "BDGROUP",
+          "type": "DBZ_H3_GROUP_HEADER",
           "widget": {
             "name": "bd_grp_perf"
           },
@@ -462,7 +462,7 @@
         }
       ],
       "properties": {
-        "Node name for S&R": "MiniMaxH3Director"
+        "Node name for S&R": "dbzH3Director"
       },
       "widgets_values": [
         "t2v — 文生视频(Text to Video)",
@@ -597,7 +597,7 @@
         "Node name for S&R": "SaveVideo"
       },
       "widgets_values": [
-        "video/MiniMaxH3_Director_t2v",
+        "video/dbzH3Director_t2v",
         "auto",
         "auto"
       ]
@@ -720,10 +720,10 @@
       "mode": 0,
       "inputs": [],
       "outputs": [],
-      "title": "MiniMax H3 Director · t2v",
+      "title": "dbzH3Director · t2v",
       "properties": {},
       "widgets_values": [
-        "## MiniMax H3 Director — 文生音视频 (t2v)\n\n1. 确认 UNET / CLIP / Video VAE / Audio VAE 文件名与本地一致\n2. CLIP **type 必须选 `minimax`**\n3. 在导演台节点内编辑提示词与帧数（默认 124≈5s @24fps）\n4. Queue Prompt\n\n模型建议：\n- `minimax_h3_fl2va_pruned_int8_convrot.safetensors`\n- `qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors`\n- `minimax_h3_video_vae_fp16.safetensors` / `minimax_h3_audio_vae_fp32.safetensors`\n"
+        "## dbzH3Director — 文生音视频 (t2v)\n\n1. 确认 UNET / CLIP / Video VAE / Audio VAE 文件名与本地一致\n2. CLIP **type 必须选 `minimax`**\n3. 在导演台节点内编辑提示词与帧数（默认 124≈5s @24fps）\n4. Queue Prompt\n\n模型建议：\n- `minimax_h3_fl2va_pruned_int8_convrot.safetensors`\n- `qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors`\n- `minimax_h3_video_vae_fp16.safetensors` / `minimax_h3_audio_vae_fp32.safetensors`\n"
       ],
       "color": "#432",
       "bgcolor": "#653"
@@ -834,7 +834,7 @@
     },
     {
       "id": 2,
-      "title": "MiniMax H3 Director",
+      "title": "dbzH3Director",
       "bounding": [
         -320,
         40,
@@ -860,13 +860,18 @@
   "config": {},
   "extra": {
     "frontendVersion": "1.23.0",
-    "note": "MiniMax H3 Director · t2v",
+    "note": "dbzH3Director · t2v",
     "ds": {
       "scale": 0.85,
       "offset": [
         780,
         40
       ]
+    },
+    "dbzH3Director": {
+      "version": "1.1.0",
+      "source": "AIMixer/ComfyUI_MiniMaxH3_Director",
+      "modified": "Independent node and port identifiers"
     }
   },
   "version": 0.4
